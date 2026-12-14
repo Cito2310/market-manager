@@ -1,4 +1,3 @@
-// No verificado por humano
 import { Types } from "mongoose";
 
 export type ToMongo<T> = Omit<T, "_id" | "createdBy" | "updatedBy"> & {

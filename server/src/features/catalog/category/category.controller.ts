@@ -1,8 +1,9 @@
-// No verificado por humano
 import { Request, Response } from "express";
-import { CategoryInput, CategoryUpdate } from "../../../../../shared/catalog/category.schema.js";
+import { CategoryCreate, CategoryUpdate } from "../../../../../shared/catalog/category.schema.js";
 import { CategoryModel } from "./category.model.js";
-import { HttpError } from "../../../middlewares/errors/HttpError.js";
+import { ProductModel } from "../product/product.model.js";
+import { assertParentRef } from "./assertParentRef.js";
+import { HttpError } from "../../../middlewares/errors.js";
 
 export const getCategories = async (req: Request, res: Response) => {
     const categories = await CategoryModel.find();
@@ -10,33 +11,37 @@ export const getCategories = async (req: Request, res: Response) => {
 };
 
 export const createCategory = async (req: Request, res: Response) => {
-    const bodyCategory = req.body as CategoryInput;
-    const { _id } = req.user;
+    const bodyCategory = req.body as CategoryCreate;
 
-    const newCategory = await CategoryModel.create({ ...bodyCategory, createdBy: _id, updatedBy: _id });
+    await assertParentRef(bodyCategory.parentId);
+
+    const newCategory = await CategoryModel.create(bodyCategory);
 
     res.status(201).json(newCategory);
 };
 
-// El front manda el category completo, con _id y __v incluidos
 export const updateCategory = async (req: Request<{ id: string }>, res: Response) => {
     const { id } = req.params;
-    const { __v, ...bodyCategory } = req.body as CategoryUpdate;
-    const { _id } = req.user;
+    const bodyCategory = req.body as CategoryUpdate;
 
-    const category = await CategoryModel.findById(id);
+    await assertParentRef(bodyCategory.parentId, id);
+
+    const category = await CategoryModel.findByIdAndUpdate(id, bodyCategory, { new: true, runValidators: true });
     if (!category) throw new HttpError(404, "Category not found");
-
-    if (__v !== category.__v) throw new HttpError(409, "Category was modified by someone else");
-
-    category.overwrite({ ...bodyCategory, createdBy: category.createdBy, updatedBy: _id });
-    await category.save();
 
     res.status(200).json(category);
 };
 
 export const deleteCategory = async (req: Request<{ id: string }>, res: Response) => {
     const { id } = req.params;
+
+    const [hasChildren, hasProducts] = await Promise.all([
+        CategoryModel.exists({ parentId: id }),
+        ProductModel.exists({ "details.categoryId": id })
+    ]);
+
+    if (hasChildren) throw new HttpError(409, "Category has subcategories");
+    if (hasProducts) throw new HttpError(409, "Category has products");
 
     const category = await CategoryModel.findByIdAndDelete(id);
     if (!category) throw new HttpError(404, "Category not found");

@@ -1,7 +1,6 @@
-// No verificado por humano
 import { NextFunction, Request, Response } from "express";
 import { Role } from "../../../shared/auth/auth.schema.js";
-import { HttpError } from "./errors/HttpError.js";
+import { HttpError } from "./errors.js";
 
 export const hasRole =
     (...roles: Role[]) =>

@@ -1,10 +1,9 @@
-// No verificado por humano
 import { Request, Response } from "express";
-import { LoginInput, RegisterUserInput } from "../../../../shared/auth/auth.schema.js";
+import { Login, RegisterUser } from "../../../../shared/auth/auth.schema.js";
 import { genSaltSync, hashSync, compareSync } from "bcryptjs";
 import { UserModel } from "./auth.model.js";
-import { generatorJWT } from "./generatorJWT.js";
-import { HttpError } from "../../middlewares/errors/HttpError.js";
+import { generateJWT } from "./generateJWT.js";
+import { HttpError } from "../../middlewares/errors.js";
 
 export const getUsers = async (req: Request, res: Response) => {
     const users = await UserModel.find();
@@ -12,7 +11,7 @@ export const getUsers = async (req: Request, res: Response) => {
 };
 
 export const login = async (req: Request, res: Response) => {
-    const { password, username } = req.body as LoginInput;
+    const { password, username } = req.body as Login;
 
     const user = await UserModel.findOne({ username });
     if (!user) throw new HttpError(400, "Login invalid");
@@ -22,24 +21,21 @@ export const login = async (req: Request, res: Response) => {
 
     if (!user.active) throw new HttpError(403, "User is inactive");
 
-    const token: string = await generatorJWT({ id: user._id });
+    const token = generateJWT({ id: String(user._id) });
 
     res.status(200).json({ token, user: user.toJSON() });
 };
 
 export const registerUser = async (req: Request, res: Response) => {
-    const { password, ...bodyUser } = req.body as RegisterUserInput;
+    const { password, ...bodyUser } = req.body as RegisterUser;
     const { _id } = req.user;
 
     const salt = genSaltSync();
     const passwordHash = hashSync(password, salt);
 
-    const newUser = new UserModel({ passwordHash, ...bodyUser, createdBy: _id, updatedBy: _id });
-    await newUser.save();
+    const newUser = await UserModel.create({ passwordHash, ...bodyUser, createdBy: _id, updatedBy: _id });
 
-    const token = await generatorJWT({ id: newUser._id });
-
-    res.status(201).json({ user: newUser, token });
+    res.status(201).json(newUser);
 };
 
 export const deleteUser = async (req: Request<{ id: string }>, res: Response) => {
@@ -49,7 +45,11 @@ export const deleteUser = async (req: Request<{ id: string }>, res: Response) =>
     const isSelf = _id.equals(id);
     if (role !== "admin" && !isSelf) throw new HttpError(403, "Insufficient permissions");
 
-    const user = await UserModel.findByIdAndUpdate(id, { active: false, updatedBy: _id }, { returnDocument: "after" });
+    const user = await UserModel.findByIdAndUpdate(
+        id,
+        { active: false, updatedBy: _id, $inc: { __v: 1 } },
+        { new: true }
+    );
     if (!user) throw new HttpError(404, "User not found");
 
     res.status(200).json(user);

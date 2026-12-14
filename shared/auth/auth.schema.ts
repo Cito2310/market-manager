@@ -1,4 +1,3 @@
-// No verificado por humano
 import { z } from "zod";
 import { auditableSchema } from "../auditable.schema.js";
 import { nameSchema, objectIdSchema } from "../common.schema.js";
@@ -31,20 +30,18 @@ export const userSchema = z
     .extend(auditableSchema.shape);
 
 // INPUT-SCHEMA
-export const registerUserInputSchema = z.object({
-    username: usernameSchema,
-    name: nameSchema,
+export const registerUserSchema = userSchema.pick({ username: true, name: true }).extend({
     password: passwordSchema,
-    role: roleSchema.optional()
+    role: roleSchema.default("cashier"),
+    active: z.boolean().default(true)
 });
 
-export const loginInputSchema = z.object({
-    username: usernameSchema,
+export const loginSchema = userSchema.pick({ username: true }).extend({
     password: z.string().min(1)
 });
 
 // TYPES
 export type Role = z.infer<typeof roleSchema>;
 export type User = z.infer<typeof userSchema>;
-export type RegisterUserInput = z.input<typeof registerUserInputSchema>;
-export type LoginInput = z.infer<typeof loginInputSchema>;
+export type RegisterUser = z.infer<typeof registerUserSchema>;
+export type Login = z.infer<typeof loginSchema>;

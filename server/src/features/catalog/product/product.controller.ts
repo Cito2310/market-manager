@@ -1,9 +1,8 @@
-// No verificado por humano
 import { Request, Response } from "express";
-import { ProductInput, ProductUpdate } from "../../../../../shared/catalog/product.schema.js";
+import { ProductCreate, ProductUpdate } from "../../../../../shared/catalog/product.schema.js";
 import { ProductModel } from "./product.model.js";
-import { assertCategoryRefs } from "./assertCategoryRefs.js";
-import { HttpError } from "../../../middlewares/errors/HttpError.js";
+import { assertDetailsRefs } from "./assertDetailsRefs.js";
+import { HttpError } from "../../../middlewares/errors.js";
 
 export const getProducts = async (req: Request, res: Response) => {
     const products = await ProductModel.find();
@@ -11,10 +10,10 @@ export const getProducts = async (req: Request, res: Response) => {
 };
 
 export const createProduct = async (req: Request, res: Response) => {
-    const bodyProduct = req.body as ProductInput;
+    const bodyProduct = req.body as ProductCreate;
     const { _id } = req.user;
 
-    await assertCategoryRefs(bodyProduct.details);
+    await assertDetailsRefs(bodyProduct.details);
 
     const newProduct = await ProductModel.create({ ...bodyProduct, createdBy: _id, updatedBy: _id });
 
@@ -31,7 +30,7 @@ export const updateProduct = async (req: Request<{ id: string }>, res: Response)
 
     if (__v !== product.__v) throw new HttpError(409, "Product was modified by someone else");
 
-    await assertCategoryRefs(bodyProduct.details);
+    await assertDetailsRefs(bodyProduct.details);
 
     product.overwrite({
         ...bodyProduct,
@@ -51,7 +50,7 @@ export const deleteProduct = async (req: Request<{ id: string }>, res: Response)
     const product = await ProductModel.findByIdAndUpdate(
         id,
         { active: false, updatedBy: _id, $inc: { __v: 1 } },
-        { returnDocument: "after" }
+        { new: true }
     );
     if (!product) throw new HttpError(404, "Product not found");
 

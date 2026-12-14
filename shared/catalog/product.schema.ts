@@ -1,4 +1,3 @@
-// No verificado por humano
 import { z } from "zod";
 import { auditableSchema } from "../auditable.schema.js";
 import { nameSchema, objectIdSchema } from "../common.schema.js";
@@ -38,7 +37,6 @@ export const detailsSchema = z.object({
     name: nameSchema,
     brandId: objectIdSchema,
     categoryId: objectIdSchema,
-    subcategoryId: objectIdSchema,
     barcodes: z.array(barcodeSchema).refine((codes) => new Set(codes).size === codes.length, {
         error: "Barcodes must be unique"
     }),
@@ -69,26 +67,28 @@ export const productSchema = z
     .extend(auditableSchema.shape);
 
 // INPUT-SCHEMA
-const batchInputSchema = batchSchema.partial({ _id: true, receivedAt: true });
-
-const inventoryInputSchema = inventorySchema.extend({
-    batches: z.array(batchInputSchema).optional()
+const batchCreateSchema = batchSchema.partial({ _id: true }).extend({
+    receivedAt: batchSchema.shape.receivedAt.default(() => new Date())
 });
 
-export const productInputSchema = productSchema
-    .omit({ _id: true, createdAt: true, updatedAt: true, createdBy: true, updatedBy: true })
+const inventoryCreateSchema = inventorySchema
     .extend({
-        details: detailsSchema.extend({ barcodes: detailsSchema.shape.barcodes.optional() }),
-        sell: sellSchema.partial({ weighable: true }),
-        inventory: inventoryInputSchema.optional(),
-        active: z.boolean().optional()
+        batches: z.array(batchCreateSchema).default([])
+    })
+    .default({
+        batches: [],
+        alerts: { enabled: false, warning: 0, low: 0, critical: 0 }
     });
 
-export const productUpdateSchema = productInputSchema.extend({
-    details: detailsSchema,
-    sell: sellSchema,
-    inventory: inventorySchema.omit({ batches: true }),
-    active: z.boolean(),
+export const productCreateSchema = z.object({
+    details: detailsSchema.extend({ barcodes: detailsSchema.shape.barcodes.default([]) }),
+    sell: sellSchema.extend({ weighable: sellSchema.shape.weighable.default(false) }),
+    inventory: inventoryCreateSchema,
+    active: z.boolean().default(true)
+});
+
+export const productUpdateSchema = productSchema.pick({ details: true, sell: true, active: true }).extend({
+    inventory: inventorySchema.pick({ alerts: true }),
     __v: z.number().int().nonnegative()
 });
 
@@ -101,5 +101,5 @@ export type Sell = z.infer<typeof sellSchema>;
 export type Inventory = z.infer<typeof inventorySchema>;
 export type Product = z.infer<typeof productSchema>;
 export type ProductApi = Product & { __v: number };
-export type ProductInput = z.infer<typeof productInputSchema>;
+export type ProductCreate = z.infer<typeof productCreateSchema>;
 export type ProductUpdate = z.infer<typeof productUpdateSchema>;
