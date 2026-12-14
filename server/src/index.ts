@@ -8,6 +8,7 @@ import { authRoutes } from "./features/auth/auth.routes.js";
 import { productRoutes } from "./features/product/product.routes.js";
 import { stockMovementRoutes } from "./features/stockMovement/stockMovement.routes.js";
 import { stockSnapshotRoutes } from "./features/stockSnapshot/stockSnapshot.routes.js";
+import { promotionRoutes } from "./features/promotion/promotion.routes.js";
 import { notFound } from "./middlewares/notFound.js";
 import { errorHandler } from "./middlewares/errors/errorHandler.js";
 
@@ -25,6 +26,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/stock-movements", stockMovementRoutes);
 app.use("/api/stock-snapshots", stockSnapshotRoutes);
+app.use("/api/promotions", promotionRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
