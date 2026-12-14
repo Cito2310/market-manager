@@ -1,5 +1,6 @@
+// No verificado por humano
 import { Request, Response } from "express";
-import { LoginInput, RegisterUserInput } from "../../../../shared/auth.schema.js";
+import { LoginInput, RegisterUserInput } from "../../../../shared/auth/auth.schema.js";
 import { genSaltSync, hashSync, compareSync } from "bcryptjs";
 import { UserModel } from "./auth.model.js";
 import { generatorJWT } from "./generatorJWT.js";

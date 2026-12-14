@@ -1,8 +1,9 @@
+// No verificado por humano
 import { Router } from "express";
 import { validate } from "../../middlewares/validate.js";
 import { validateJWT } from "../../middlewares/validateJWT.js";
 import { hasRole } from "../../middlewares/hasRole.js";
-import { loginInputSchema, registerUserInputSchema } from "../../../../shared/auth.schema.js";
+import { loginInputSchema, registerUserInputSchema } from "../../../../shared/auth/auth.schema.js";
 import { idParamsSchema } from "../../../../shared/common.schema.js";
 import { deleteUser, getUsers, login, registerUser } from "./auth.controller.js";
 

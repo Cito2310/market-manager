@@ -3,12 +3,12 @@ import express from "express";
 import cors from "cors";
 import { env } from "./config/env.js";
 import { connectDB } from "./config/connectDB.js";
-import { categoryRoutes } from "./features/category/category.routes.js";
+import { categoryRoutes } from "./features/catalog/category/category.routes.js";
 import { authRoutes } from "./features/auth/auth.routes.js";
-import { productRoutes } from "./features/product/product.routes.js";
-import { stockMovementRoutes } from "./features/stockMovement/stockMovement.routes.js";
-import { stockSnapshotRoutes } from "./features/stockSnapshot/stockSnapshot.routes.js";
-import { promotionRoutes } from "./features/promotion/promotion.routes.js";
+import { productRoutes } from "./features/catalog/product/product.routes.js";
+import { stockMovementRoutes } from "./features/inventory/stockMovement/stockMovement.routes.js";
+import { stockSnapshotRoutes } from "./features/inventory/stockSnapshot/stockSnapshot.routes.js";
+import { promotionRoutes } from "./features/sales/promotion/promotion.routes.js";
 import { notFound } from "./middlewares/notFound.js";
 import { errorHandler } from "./middlewares/errors/errorHandler.js";
 

@@ -1,6 +1,6 @@
 // No verificado por humano
 import { Schema, model } from "mongoose";
-import { ROLES, User } from "../../../../shared/auth.schema.js";
+import { ROLES, User } from "../../../../shared/auth/auth.schema.js";
 import { ToMongo } from "../../types/toMongo.js";
 
 export type UserMongo = ToMongo<User> & { passwordHash: string };
