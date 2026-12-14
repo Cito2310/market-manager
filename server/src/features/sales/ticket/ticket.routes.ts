@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { validate } from "../../../middlewares/validate.js";
+import { validateJWT } from "../../../middlewares/validateJWT.js";
+import { ticketCreateSchema } from "../../../../../shared/sales/ticket.schema.js";
+import { createTicket, getTickets } from "./ticket.controller.js";
+
+export const ticketRoutes = Router();
+
+ticketRoutes.get("/", validateJWT, getTickets);
+
+ticketRoutes.post("/", validateJWT, validate({ body: ticketCreateSchema }), createTicket);

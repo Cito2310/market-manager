@@ -1,0 +1,42 @@
+// No verificado por humano
+import { z } from "zod";
+import { auditableSchema } from "../auditable.schema.js";
+import { objectIdSchema } from "../common.schema.js";
+
+// CONSTANT
+export const PAYMENT_METHODS = ["cash", "debit", "credit", "qr", "transfer"] as const;
+
+// SCHEMA
+const paymentMethodSchema = z.enum(PAYMENT_METHODS);
+
+export const itemSchema = z.object({
+    productId: objectIdSchema,
+    quantity: z.number().positive(),
+    unitPrice: z.number().nonnegative()
+});
+
+export const paymentSchema = z.object({
+    method: paymentMethodSchema,
+    amount: z.number().positive()
+});
+
+// MAIN-SCHEMA
+export const ticketSchema = z
+    .object({
+        _id: objectIdSchema,
+        items: z.array(itemSchema).min(1),
+        payments: z.array(paymentSchema).min(1),
+        total: z.number().nonnegative(),
+        occurredAt: z.coerce.date()
+    })
+    .extend(auditableSchema.pick({ createdAt: true, createdBy: true }).shape);
+
+// INPUT-SCHEMA
+export const ticketCreateSchema = ticketSchema.omit({ createdAt: true, createdBy: true });
+
+// TYPES
+export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+export type Item = z.infer<typeof itemSchema>;
+export type Payment = z.infer<typeof paymentSchema>;
+export type Ticket = z.infer<typeof ticketSchema>;
+export type TicketCreate = z.infer<typeof ticketCreateSchema>;

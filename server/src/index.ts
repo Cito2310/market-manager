@@ -6,6 +6,7 @@ import { categoryRoutes } from "./features/catalog/category/category.routes.js";
 import { brandRoutes } from "./features/catalog/brand/brand.routes.js";
 import { authRoutes } from "./features/auth/auth.routes.js";
 import { productRoutes } from "./features/catalog/product/product.routes.js";
+import { ticketRoutes } from "./features/sales/ticket/ticket.routes.js";
 import { errorHandler, notFound } from "./middlewares/errors.js";
 
 const app = express();
@@ -21,6 +22,7 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/brands", brandRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/tickets", ticketRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
