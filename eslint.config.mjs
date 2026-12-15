@@ -9,9 +9,9 @@ export default defineConfig([
     js.configs.recommended,
     tseslint.configs.recommended,
     {
-        files: ["**/*.ts"],
+        files: ["**/*.{ts,tsx}"],
         languageOptions: {
-            globals: globals.node
+            globals: { ...globals.node, ...globals.browser }
         },
         rules: {
             "func-style": ["error", "expression"],

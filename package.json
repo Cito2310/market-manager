@@ -3,9 +3,13 @@
     "private": true,
     "workspaces": [
         "server",
-        "shared"
+        "shared",
+        "client"
     ],
     "scripts": {
+        "dev:server": "npm run dev -w server",
+        "dev:client": "npm run dev -w client",
+        "build:client": "npm run build -w client",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
