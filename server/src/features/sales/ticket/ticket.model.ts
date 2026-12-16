@@ -1,5 +1,6 @@
+// No verificado por humano
 import { Schema, Types, model } from "mongoose";
-import { PAYMENT_METHODS, Ticket } from "../../../../../shared/sales/ticket.schema.js";
+import { PAYMENT_ACCOUNTS, PAYMENT_METHODS, Ticket } from "../../../../../shared/sales/ticket.schema.js";
 
 type TicketMongo = Omit<Ticket, "_id" | "createdBy"> & { createdBy: Types.ObjectId };
 
@@ -15,6 +16,7 @@ const itemSchema = new Schema(
 const paymentSchema = new Schema(
     {
         method: { type: String, enum: PAYMENT_METHODS, required: true },
+        account: { type: String, enum: PAYMENT_ACCOUNTS },
         amount: { type: Number, required: true }
     },
     { _id: false }

@@ -11,7 +11,8 @@ export const useMethodHotkeys = (enabled: boolean, onChoose: (method: PaymentMet
         if (!enabled) return;
         const listener = (event: KeyboardEvent) => {
             if (!event.altKey) return;
-            const method = PAYMENT_METHODS[Number(event.code.replace(/\D/g, "")) - 1];
+            const digit = event.code.match(/^(?:Digit|Numpad)(\d)$/)?.[1];
+            const method = digit ? PAYMENT_METHODS[Number(digit) - 1] : undefined;
             if (!method) return;
             event.preventDefault();
             handlerRef.current(method);

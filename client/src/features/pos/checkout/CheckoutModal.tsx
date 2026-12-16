@@ -2,7 +2,8 @@
 import { Printer, X } from "lucide-react";
 import { useCheckout } from "./useCheckout";
 import { PaymentMethodGrid } from "./PaymentMethodGrid";
-import { PAYMENT_META } from "../tickets/paymentMethods";
+import { AccountPicker } from "./AccountPicker";
+import { paymentMeta } from "../tickets/paymentMethods";
 import { Modal } from "@/shared/ui/Modal";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
@@ -41,7 +42,17 @@ export const CheckoutModal = () => {
                     </div>
                 </div>
 
-                <PaymentMethodGrid value={checkout.method} onChange={checkout.chooseMethod} />
+                <div className="flex flex-col gap-3">
+                    <PaymentMethodGrid value={checkout.method} onChange={checkout.chooseMethod} />
+                    {checkout.accounts.length > 0 && (
+                        <AccountPicker
+                            accounts={checkout.accounts}
+                            value={checkout.account}
+                            onChange={checkout.chooseAccount}
+                            hotkey={checkout.methodHotkey}
+                        />
+                    )}
+                </div>
 
                 <div className="flex flex-col gap-2">
                     <div className="flex items-stretch gap-2">
@@ -57,7 +68,7 @@ export const CheckoutModal = () => {
                                 className="tabular h-full w-full bg-transparent text-2xl font-semibold outline-none"
                             />
                             <span className="text-xs whitespace-nowrap text-faint">
-                                {PAYMENT_META[checkout.method].label}
+                                {paymentMeta(checkout).label}
                             </span>
                         </div>
                         <Button type="submit" variant="primary" className="h-14 px-6 text-sm">
@@ -65,26 +76,12 @@ export const CheckoutModal = () => {
                             <Kbd>↵</Kbd>
                         </Button>
                     </div>
-                    {checkout.method === "cash" && checkout.quickAmounts.length > 0 && checkout.remaining > 0 && (
-                        <div className="flex gap-2">
-                            {checkout.quickAmounts.map((value) => (
-                                <Button
-                                    key={value}
-                                    size="sm"
-                                    onClick={() => checkout.payQuick(value)}
-                                    className="flex-1"
-                                >
-                                    {formatMoney(value)}
-                                </Button>
-                            ))}
-                        </div>
-                    )}
                 </div>
 
                 {checkout.payments.length > 0 && (
                     <div className="flex flex-col divide-y divide-line rounded-lg border border-line">
                         {checkout.payments.map((payment, index) => {
-                            const meta = PAYMENT_META[payment.method];
+                            const meta = paymentMeta(payment);
                             const Icon = meta.icon;
                             return (
                                 <div key={index} className="flex items-center gap-3 px-3 py-2 text-[13px]">

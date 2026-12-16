@@ -1,7 +1,7 @@
 // No verificado por humano
 import { createPortal } from "react-dom";
 import { useAppSelector } from "@/shared/store/hooks";
-import { PAYMENT_META } from "./paymentMethods";
+import { paymentMeta } from "./paymentMethods";
 import { useProducts } from "@/features/catalog/products/useProducts";
 import { formatDateTime, formatMoney, formatNumber } from "@/shared/lib/format";
 
@@ -41,7 +41,7 @@ export const Receipt = () => {
             </div>
             {ticket.payments.map((payment, index) => (
                 <div key={index} style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span>{PAYMENT_META[payment.method].label}</span>
+                    <span>{paymentMeta(payment).label}</span>
                     <span>{formatMoney(payment.amount)}</span>
                 </div>
             ))}

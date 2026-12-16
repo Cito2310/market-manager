@@ -1,7 +1,7 @@
 // No verificado por humano
 import type { PaymentMethod } from "@shared/sales/ticket.schema";
 import { PAYMENT_METHODS } from "@shared/sales/ticket.schema";
-import { PAYMENT_META } from "../tickets/paymentMethods";
+import { paymentMeta } from "../tickets/paymentMethods";
 import { cn } from "@/shared/lib/cn";
 
 type PaymentMethodGridProps = {
@@ -11,8 +11,8 @@ type PaymentMethodGridProps = {
 
 export const PaymentMethodGrid = ({ value, onChange }: PaymentMethodGridProps) => (
     <div className="grid grid-cols-5 gap-2">
-        {PAYMENT_METHODS.map((method) => {
-            const meta = PAYMENT_META[method];
+        {PAYMENT_METHODS.map((method, index) => {
+            const meta = paymentMeta({ method });
             const Icon = meta.icon;
             const active = method === value;
             return (
@@ -29,7 +29,7 @@ export const PaymentMethodGrid = ({ value, onChange }: PaymentMethodGridProps) =
                 >
                     <Icon size={20} style={{ color: active ? meta.color : undefined }} />
                     {meta.label}
-                    <span className="absolute top-1 right-1.5 font-mono text-[9px] text-faint">⌥{meta.key}</span>
+                    <span className="absolute top-1 right-1.5 font-mono text-[9px] text-faint">Alt+{index + 1}</span>
                 </button>
             );
         })}

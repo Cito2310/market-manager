@@ -4,10 +4,23 @@ import { auditableSchema } from "../auditable.schema.js";
 import { objectIdSchema } from "../common.schema.js";
 
 // CONSTANT
-export const PAYMENT_METHODS = ["cash", "debit", "credit", "qr", "transfer"] as const;
+export const PAYMENT_METHODS = ["cash", "transfer", "debit", "credit", "qr"] as const;
+export const PAYMENT_ACCOUNTS = ["juan", "ale", "raul"] as const;
+
+export const METHOD_ACCOUNTS: Record<PaymentMethod, readonly PaymentAccount[]> = {
+    cash: [],
+    transfer: ["juan", "ale", "raul"],
+    debit: ["raul", "ale"],
+    credit: ["raul", "ale"],
+    qr: ["ale", "raul"]
+};
 
 // SCHEMA
 const paymentMethodSchema = z.enum(PAYMENT_METHODS);
+const paymentAccountSchema = z.enum(PAYMENT_ACCOUNTS);
+
+const isPaymentOption = ({ method, account }: { method: PaymentMethod; account?: PaymentAccount }) =>
+    account === undefined ? METHOD_ACCOUNTS[method].length === 0 : METHOD_ACCOUNTS[method].includes(account);
 
 export const itemSchema = z.object({
     productId: objectIdSchema,
@@ -15,10 +28,13 @@ export const itemSchema = z.object({
     unitPrice: z.number().nonnegative()
 });
 
-export const paymentSchema = z.object({
-    method: paymentMethodSchema,
-    amount: z.number().positive()
-});
+export const paymentSchema = z
+    .object({
+        method: paymentMethodSchema,
+        account: paymentAccountSchema.optional(),
+        amount: z.number().positive()
+    })
+    .refine(isPaymentOption, { message: "Método de pago inválido", path: ["account"] });
 
 // MAIN-SCHEMA
 export const ticketSchema = z
@@ -36,6 +52,7 @@ export const ticketCreateSchema = ticketSchema.omit({ createdAt: true, createdBy
 
 // TYPES
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+export type PaymentAccount = z.infer<typeof paymentAccountSchema>;
 export type Item = z.infer<typeof itemSchema>;
 export type Payment = z.infer<typeof paymentSchema>;
 export type Ticket = z.infer<typeof ticketSchema>;

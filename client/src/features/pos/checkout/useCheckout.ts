@@ -1,10 +1,11 @@
 // No verificado por humano
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import type { Payment, PaymentMethod } from "@shared/sales/ticket.schema";
+import { FormEvent, useEffect, useState } from "react";
+import type { Payment, PaymentAccount, PaymentMethod } from "@shared/sales/ticket.schema";
+import { METHOD_ACCOUNTS, PAYMENT_METHODS } from "@shared/sales/ticket.schema";
 import { cartCleared } from "../cart/cartSlice";
 import { cartTotal } from "../cart/cartTotals";
 import { autoPrintSet, checkoutHidden } from "./checkoutSlice";
-import { quickCashAmounts, settlePayments, sumPayments } from "./settlePayments";
+import { settlePayments, sumPayments } from "./settlePayments";
 import { ticketEnqueued } from "../tickets/ticketQueueSlice";
 import { printTicket } from "../tickets/printSlice";
 import { useAppDispatch, useAppSelector } from "@/shared/store/hooks";
@@ -21,25 +22,30 @@ export const useCheckout = () => {
 
     const [payments, setPayments] = useState<Payment[]>([]);
     const [method, setMethod] = useState<PaymentMethod>("cash");
+    const [account, setAccount] = useState<PaymentAccount>();
+    const accounts = METHOD_ACCOUNTS[method];
     const [amount, setAmount] = useState("");
 
     const total = cartTotal(lines);
     const paid = sumPayments(payments);
     const remaining = Math.max(0, roundMoney(total - paid));
     const change = Math.max(0, roundMoney(paid - total));
-    const quickAmounts = useMemo(() => quickCashAmounts(remaining), [remaining]);
 
     useEffect(() => {
         if (!open) return;
         setPayments([]);
         setMethod("cash");
+        setAccount(undefined);
         setAmount(String(total));
     }, [open, total]);
 
     const focusAmount = () => requestAnimationFrame(() => document.getElementById("checkout-amount")?.focus());
 
     const chooseMethod = (next: PaymentMethod) => {
+        const options = METHOD_ACCOUNTS[next];
+        const position = account ? options.indexOf(account) : -1;
         setMethod(next);
+        setAccount(next === method ? options[(position + 1) % options.length] : options[0]);
         setAmount(String(remaining));
         focusAmount();
     };
@@ -73,7 +79,7 @@ export const useCheckout = () => {
     const addPayment = (value: number) => {
         const applied = method === "cash" ? value : Math.min(value, remaining);
         if (!(applied > 0)) return payments;
-        const next = [...payments, { method, amount: roundMoney(applied) }];
+        const next = [...payments, { method, account, amount: roundMoney(applied) }];
         setPayments(next);
         const nextRemaining = Math.max(0, roundMoney(total - sumPayments(next)));
         setAmount(nextRemaining > 0 ? String(nextRemaining) : "");
@@ -86,11 +92,6 @@ export const useCheckout = () => {
         const next = Number.isFinite(value) && value > 0 && remaining > 0 ? addPayment(value) : payments;
         if (sumPayments(next) >= total) confirm(next);
         else focusAmount();
-    };
-
-    const payQuick = (value: number) => {
-        const next = addPayment(value);
-        if (sumPayments(next) >= total) confirm(next);
     };
 
     const removePayment = (index: number) => {
@@ -108,12 +109,17 @@ export const useCheckout = () => {
         change,
         payments,
         method,
+        account,
+        accounts,
+        methodHotkey: String(PAYMENT_METHODS.indexOf(method) + 1),
         chooseMethod,
+        chooseAccount: (next: PaymentAccount) => {
+            setAccount(next);
+            focusAmount();
+        },
         amount,
         setAmount,
         submit,
-        payQuick,
-        quickAmounts,
         removePayment,
         autoPrint,
         setAutoPrint: (value: boolean) => dispatch(autoPrintSet(value)),
