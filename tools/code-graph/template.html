@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<!-- No verificado por humano -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del código</title>
+<meta name="claude:search" content="Grafo interactivo de los archivos de una app web POS: páginas, componentes, hooks, slices, APIs y esquemas unidos por sus imports. Se puede buscar, filtrar por tipo o proyecto y hacer clic en un nodo para ver qué exporta, qué importa y quién lo usa. Estilo vista de grafo oscura, como la de Obsidian; también sirve como mapa de dependencias.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1e1e1e;--panel:#262626;--panel2:#2e2e2e;--line:#363636;--ink:#dadada;--muted:#a3a3a3;--faint:#6b6b6b;--accent:#7f6df2;--soft:rgba(127,109,242,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-columns:300px minmax(0,1fr) 340px;grid-template-rows:100%}
+body.nodetail{grid-template-columns:300px minmax(0,1fr) 0}
+aside{background:var(--panel);overflow-y:auto;padding:20px 16px}
+#side{border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px}
+#detail{border-left:1px solid var(--line)}
+body.nodetail #detail{display:none}
+h1{font-size:22px;line-height:1.1;margin:0 0 4px;font-weight:700}
+h2{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 8px}
+p{margin:0}
+.sub{color:var(--faint);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stats div{background:var(--panel2);border-radius:8px;padding:8px 10px}
+.stats b{display:block;font-size:20px;font-weight:700;line-height:1.2}
+.stats span{font-size:13px;color:var(--muted)}
+input[type=search]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:none}
+input[type=search]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+#hits{display:flex;flex-direction:column;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13px}
+.chip i{width:9px;height:9px;border-radius:50%;flex:none}
+.chip small{color:var(--faint);font-size:13px}
+.chip.off{opacity:.38}
+.chip:focus-visible,.row:focus-visible,.tool:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:6px 8px;min-height:32px;font-size:13px}
+.row:hover{background:rgba(255,255,255,.06)}
+.row i{width:8px;height:8px;border-radius:50%;flex:none}
+.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.row em{font-style:normal;color:var(--faint);font-size:13px;flex-basis:100%;padding-left:16px;overflow-wrap:anywhere}
+#hits .row em{flex-basis:auto;padding-left:0}
+label.check{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);min-height:32px;cursor:pointer}
+label.check input{accent-color:var(--accent);width:16px;height:16px}
+main{position:relative;overflow:hidden}
+svg{display:block;width:100%;height:100%;cursor:grab}
+svg:active{cursor:grabbing}
+.tools{position:absolute;right:16px;bottom:16px;display:flex;gap:6px}
+.tool{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:18px}
+.tool:hover{background:var(--panel2)}
+.hint{position:absolute;left:16px;bottom:16px;color:var(--faint);font-size:13px;pointer-events:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.close{float:right;border:0;background:none;width:44px;height:44px;margin:-12px -8px 0 0;font-size:20px;color:var(--muted)}
+.kind{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--panel2)}
+.kind i{width:8px;height:8px;border-radius:50%}
+.path{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:6px 0 12px}
+.meta{display:flex;gap:16px;color:var(--muted);font-size:13px;margin:12px 0 20px}
+.meta b{color:var(--ink);font-weight:600}
+section{margin-bottom:20px}
+.exp{display:flex;flex-wrap:wrap;gap:6px}
+.exp span{font-family:ui-monospace,Consolas,monospace;font-size:13px;padding:3px 8px;border-radius:6px;background:var(--panel2);border-left:3px solid}
+.empty{color:var(--faint);font-size:13px}
+.pkgs{display:flex;flex-wrap:wrap;gap:6px}
+.pkgs span{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.glabel{fill:#8a8a8a;font-size:13px;font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.nlabel{fill:var(--ink);font-size:11px;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+@media(max-width:900px){
+body,body.nodetail{display:block;overflow:auto}
+aside{padding:16px}
+#side{border-right:0;border-bottom:1px solid var(--line)}
+main{height:70vh;border-bottom:1px solid var(--line)}
+#detail{border-left:0}
+.hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="nodetail">
+<aside id="side">
+<div>
+<h1>Mapa del código</h1>
+<p class="sub" id="when">Archivos de client, server y shared unidos por sus imports.</p>
+<div class="stats" id="stats"></div>
+</div>
+<div>
+<h2>Buscar archivo o export</h2>
+<input type="search" id="q" placeholder="useCart, ProductTable, baseApi…" autocomplete="off">
+<div id="hits"></div>
+</div>
+<div>
+<h2>Proyecto</h2>
+<div class="chips" id="projects"></div>
+</div>
+<div>
+<h2>Tipo de archivo</h2>
+<div class="chips" id="kinds"></div>
+</div>
+<div>
+<label class="check"><input type="checkbox" id="types"> Mostrar imports solo de tipos</label>
+<label class="check"><input type="checkbox" id="labels" checked> Nombres de grupos</label>
+</div>
+</aside>
+<main>
+<div id="loading">Cargando grafo…</div>
+<svg id="graph" role="img" aria-label="Grafo de dependencias entre archivos"></svg>
+<p class="hint">Arrastrá para mover · rueda para zoom · clic en un nodo para ver detalle</p>
+<div class="tools">
+<button class="tool" id="zin" aria-label="Acercar">+</button>
+<button class="tool" id="zout" aria-label="Alejar">−</button>
+<button class="tool" id="fit" aria-label="Encuadrar todo">⤢</button>
+</div>
+</main>
+<aside id="detail"></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const DATA = /*__GRAPH_DATA__*/null;
+
+const KINDS = {
+    entry: ["Entrada", "#f5f5f5"],
+    page: ["Páginas", "#7f6df2"],
+    component: ["Componentes", "#53dfdd"],
+    hook: ["Hooks", "#44cf6e"],
+    slice: ["Slices", "#e9973f"],
+    api: ["API", "#fb464c"],
+    store: ["Store", "#f27fb8"],
+    util: ["Utilidades", "#9a9a9a"],
+    type: ["Tipos", "#6b8afd"],
+    schema: ["Esquemas", "#e0de71"],
+    route: ["Rutas", "#ff9f6b"],
+    controller: ["Controladores", "#c58cff"],
+    model: ["Modelos", "#4fb6ff"],
+    middleware: ["Middlewares", "#8bd48b"],
+    config: ["Config", "#7a7a7a"]
+};
+const EXPORT_COLORS = {
+    component: "#53dfdd", hook: "#44cf6e", function: "#dadada", selector: "#f27fb8", action: "#e9973f",
+    slice: "#e9973f", api: "#fb464c", schema: "#e0de71", type: "#6b8afd", constant: "#9a9a9a", value: "#9a9a9a", "re-export": "#9a9a9a"
+};
+const PROJECTS = { client: "Client", server: "Server", shared: "Shared" };
+
+const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const color = (kind) => (KINDS[kind] ?? KINDS.util)[1];
+const short = (name) => name.replace(/\.(tsx?|mjs)$/, "");
+const $ = (id) => document.getElementById(id);
+
+const byId = new Map(DATA.nodes.map((node) => [node.id, node]));
+const out = new Map(DATA.nodes.map((node) => [node.id, []]));
+const inc = new Map(DATA.nodes.map((node) => [node.id, []]));
+for (const link of DATA.links) {
+    out.get(link.source).push(link);
+    inc.get(link.target).push(link);
+}
+for (const node of DATA.nodes) node.degree = inc.get(node.id).length;
+
+const state = { kinds: new Set(Object.keys(KINDS)), projects: new Set(Object.keys(PROJECTS)), types: false, groups: true, query: "", selected: null, hover: null };
+const saved = (() => { try { return JSON.parse(localStorage.getItem("code-graph") ?? "{}"); } catch { return {}; } })();
+if (saved.kinds) state.kinds = new Set(saved.kinds);
+if (saved.projects) state.projects = new Set(saved.projects);
+state.types = Boolean(saved.types);
+const persist = () => { try { localStorage.setItem("code-graph", JSON.stringify({ kinds: [...state.kinds], projects: [...state.projects], types: state.types })); } catch {} };
+
+$("when").textContent = `Archivos de client, server y shared unidos por sus imports. Generado el ${new Date(DATA.generatedAt).toLocaleString("es-AR")}.`;
+const exportCount = DATA.nodes.reduce((sum, node) => sum + node.exports.length, 0);
+$("stats").innerHTML = [[DATA.nodes.length, "archivos"], [exportCount, "exports"], [DATA.links.length, "imports"]]
+    .map(([n, label]) => `<div><b>${n}</b><span>${label}</span></div>`).join("");
+
+const countBy = (key) => DATA.nodes.reduce((map, node) => map.set(node[key], (map.get(node[key]) ?? 0) + 1), new Map());
+const kindCounts = countBy("kind");
+const projectCounts = countBy("project");
+
+const renderChips = () => {
+    $("kinds").innerHTML = Object.entries(KINDS).filter(([kind]) => kindCounts.has(kind))
+        .map(([kind, [label, c]]) => `<button class="chip${state.kinds.has(kind) ? "" : " off"}" data-kind="${kind}" aria-pressed="${state.kinds.has(kind)}"><i style="background:${c}"></i>${label}<small>${kindCounts.get(kind)}</small></button>`).join("");
+    $("projects").innerHTML = Object.entries(PROJECTS)
+        .map(([project, label]) => `<button class="chip${state.projects.has(project) ? "" : " off"}" data-project="${project}" aria-pressed="${state.projects.has(project)}">${label}<small>${projectCounts.get(project) ?? 0}</small></button>`).join("");
+};
+
+const svg = d3.select("#graph");
+const root = svg.append("g");
+const linkLayer = root.append("g");
+const groupLayer = root.append("g");
+const nodeLayer = root.append("g");
+const labelLayer = root.append("g");
+svg.append("defs").html(`<marker id="arrow" viewBox="0 -4 8 8" refX="8" refY="0" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,-4L8,0L0,4" fill="#7f6df2"/></marker>`);
+
+let transform = d3.zoomIdentity;
+const zoom = d3.zoom().scaleExtent([0.1, 6]).on("zoom", (event) => {
+    transform = event.transform;
+    root.attr("transform", transform);
+    paintLabels();
+});
+svg.call(zoom).on("dblclick.zoom", null);
+
+const radius = (node) => 4 + Math.sqrt(node.degree) * 2.4;
+let visibleNodes = [];
+let visibleLinks = [];
+let simulation = null;
+let linkSel, nodeSel, labelSel, groupSel;
+
+const groupKey = (node) => `${node.project}:${node.group}`;
+
+const groupCenters = (nodes, width, height) => {
+    const keys = [...new Set(nodes.map(groupKey))].sort();
+    const ring = Math.max(Math.min(width, height) * 0.45, keys.length * 22);
+    return new Map(keys.map((key, i) => {
+        const angle = (i / keys.length) * Math.PI * 2;
+        return [key, { x: Math.cos(angle) * ring, y: Math.sin(angle) * ring }];
+    }));
+};
+
+const neighbors = (id) => {
+    const set = new Set([id]);
+    for (const link of visibleLinks) {
+        if (link.source.id === id) set.add(link.target.id);
+        if (link.target.id === id) set.add(link.source.id);
+    }
+    return set;
+};
+
+const matches = (node) => {
+    const q = state.query;
+    if (!q) return false;
+    return node.name.toLowerCase().includes(q) || node.exports.some((item) => item.name.toLowerCase().includes(q));
+};
+
+const paint = () => {
+    if (!nodeSel) return;
+    const focus = state.hover ?? state.selected;
+    const near = focus ? neighbors(focus) : null;
+    const hasQuery = Boolean(state.query);
+    nodeSel.attr("opacity", (d) => (near ? (near.has(d.id) ? 1 : 0.12) : hasQuery ? (matches(d) ? 1 : 0.15) : 1))
+        .attr("stroke", (d) => (d.id === state.selected ? "#ffffff" : hasQuery && matches(d) ? "#7f6df2" : "#1e1e1e"))
+        .attr("stroke-width", (d) => (d.id === state.selected || (hasQuery && matches(d)) ? 2.5 : 1.5));
+    linkSel.attr("stroke", (d) => (focus && (d.source.id === focus || d.target.id === focus) ? "#7f6df2" : "#4a4a4a"))
+        .attr("stroke-opacity", (d) => (focus ? (d.source.id === focus || d.target.id === focus ? 0.95 : 0.04) : hasQuery ? 0.12 : 0.45))
+        .attr("marker-end", (d) => (focus && (d.source.id === focus || d.target.id === focus) ? "url(#arrow)" : null));
+    paintLabels(near);
+};
+
+const paintLabels = (nearArg) => {
+    if (!labelSel) return;
+    const focus = state.hover ?? state.selected;
+    const near = nearArg ?? (focus ? neighbors(focus) : null);
+    const k = transform.k;
+    labelSel.attr("display", (d) => {
+        if (near) return near.has(d.id) ? null : "none";
+        if (state.query) return matches(d) ? null : "none";
+        return d.degree >= 6 || k > 1.7 || (k > 1.1 && d.degree >= 2) ? null : "none";
+    }).attr("font-size", 11 / Math.sqrt(Math.max(k, 0.6)));
+    groupSel.attr("display", state.groups && !near ? null : "none").attr("font-size", 13 / Math.min(Math.max(k, 0.5), 1.4));
+};
+
+const linkEnd = (d) => {
+    const dx = d.target.x - d.source.x;
+    const dy = d.target.y - d.source.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const r = radius(d.target) + 2;
+    return [d.target.x - (dx / dist) * r, d.target.y - (dy / dist) * r];
+};
+
+const ticked = () => {
+    linkSel.attr("x1", (d) => d.source.x).attr("y1", (d) => d.source.y)
+        .attr("x2", (d) => linkEnd(d)[0]).attr("y2", (d) => linkEnd(d)[1]);
+    nodeSel.attr("cx", (d) => d.x).attr("cy", (d) => d.y);
+    labelSel.attr("x", (d) => d.x).attr("y", (d) => d.y + radius(d) + 12);
+    const sums = new Map();
+    for (const node of visibleNodes) {
+        const key = groupKey(node);
+        const s = sums.get(key) ?? { x: 0, y: 0, n: 0, top: Infinity };
+        s.x += node.x; s.y += node.y; s.n += 1; s.top = Math.min(s.top, node.y);
+        sums.set(key, s);
+    }
+    groupSel.attr("x", (d) => { const s = sums.get(d); return s ? s.x / s.n : 0; })
+        .attr("y", (d) => { const s = sums.get(d); return s ? s.top - 16 : 0; });
+};
+
+const build = () => {
+    const main = $("graph").getBoundingClientRect();
+    visibleNodes = DATA.nodes.filter((node) => state.kinds.has(node.kind) && state.projects.has(node.project));
+    const ids = new Set(visibleNodes.map((node) => node.id));
+    visibleLinks = DATA.links.filter((link) => ids.has(link.source.id ?? link.source) && ids.has(link.target.id ?? link.target) && (state.types || !link.typeOnly))
+        .map((link) => ({ ...link, source: link.source.id ?? link.source, target: link.target.id ?? link.target }));
+    const centers = groupCenters(visibleNodes, main.width, main.height);
+    for (const node of visibleNodes) {
+        if (node.x === undefined) {
+            const c = centers.get(groupKey(node));
+            node.x = c.x + (Math.random() - 0.5) * 40;
+            node.y = c.y + (Math.random() - 0.5) * 40;
+        }
+    }
+
+    linkSel = linkLayer.selectAll("line").data(visibleLinks).join("line").attr("stroke-width", 1)
+        .attr("stroke-dasharray", (d) => (d.typeOnly ? "3 3" : null));
+    nodeSel = nodeLayer.selectAll("circle").data(visibleNodes, (d) => d.id).join("circle")
+        .attr("r", radius).attr("fill", (d) => color(d.kind)).style("cursor", "pointer")
+        .on("mouseenter", (_e, d) => { state.hover = d.id; paint(); })
+        .on("mouseleave", () => { state.hover = null; paint(); })
+        .on("click", (event, d) => { event.stopPropagation(); select(d.id); })
+        .call(d3.drag()
+            .on("start", (event, d) => { if (!event.active) simulation.alphaTarget(0.2).restart(); d.fx = d.x; d.fy = d.y; })
+            .on("drag", (event, d) => { d.fx = event.x; d.fy = event.y; })
+            .on("end", (event, d) => { if (!event.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; }));
+    nodeSel.selectAll("title").data((d) => [d]).join("title").text((d) => d.id);
+    labelSel = labelLayer.selectAll("text").data(visibleNodes, (d) => d.id).join("text")
+        .attr("class", "nlabel").attr("text-anchor", "middle").text((d) => short(d.name));
+    groupSel = groupLayer.selectAll("text").data([...centers.keys()], (d) => d).join("text")
+        .attr("class", "glabel").text((d) => d.split(":")[1]);
+
+    simulation?.stop();
+    simulation = d3.forceSimulation(visibleNodes)
+        .force("link", d3.forceLink(visibleLinks).id((d) => d.id).distance((l) => (groupKey(l.source) === groupKey(l.target) ? 30 : 160)).strength((l) => (groupKey(l.source) === groupKey(l.target) ? 0.5 : 0.015)))
+        .force("charge", d3.forceManyBody().strength(-70).distanceMax(260))
+        .force("collide", d3.forceCollide((d) => radius(d) + 5))
+        .force("x", d3.forceX((d) => centers.get(groupKey(d)).x).strength(0.22))
+        .force("y", d3.forceY((d) => centers.get(groupKey(d)).y).strength(0.22))
+        .on("tick", ticked)
+        .stop();
+    simulation.tick(300);
+    ticked();
+    paint();
+};
+
+const fit = (duration = 600) => {
+    if (!visibleNodes.length) return;
+    const box = $("graph").getBoundingClientRect();
+    const xs = d3.extent(visibleNodes, (d) => d.x);
+    const ys = d3.extent(visibleNodes, (d) => d.y);
+    const w = xs[1] - xs[0] + 80;
+    const h = ys[1] - ys[0] + 80;
+    const k = Math.min(box.width / w, box.height / h, 2.2);
+    const t = d3.zoomIdentity.translate(box.width / 2 - k * (xs[0] + xs[1]) / 2, box.height / 2 - k * (ys[0] + ys[1]) / 2).scale(k);
+    svg.transition().duration(duration).call(zoom.transform, t);
+};
+
+const focusNode = (id) => {
+    const node = byId.get(id);
+    if (node?.x === undefined) return;
+    const box = $("graph").getBoundingClientRect();
+    const k = Math.max(transform.k, 1.4);
+    svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(box.width / 2 - k * node.x, box.height / 2 - k * node.y).scale(k));
+};
+
+const fileRow = (id, extra) => {
+    const node = byId.get(id);
+    return `<button class="row" data-go="${esc(id)}"><i style="background:${color(node.kind)}"></i><span title="${esc(id)}">${esc(short(node.name))}</span>${extra ? `<em>${esc(extra)}</em>` : ""}</button>`;
+};
+
+const renderDetail = () => {
+    const node = state.selected && byId.get(state.selected);
+    document.body.classList.toggle("nodetail", !node);
+    if (!node) { $("detail").innerHTML = ""; return; }
+    const imports = out.get(node.id);
+    const users = inc.get(node.id);
+    const names = (list) => (list.length > 3 ? `${list.slice(0, 3).join(", ")} +${list.length - 3}` : list.join(", "));
+    $("detail").innerHTML = `
+        <button class="close" id="close" aria-label="Cerrar detalle">×</button>
+        <span class="kind"><i style="background:${color(node.kind)}"></i>${esc((KINDS[node.kind] ?? KINDS.util)[0])}</span>
+        <h1 style="margin-top:12px;overflow-wrap:anywhere">${esc(short(node.name))}</h1>
+        <p class="path">${esc(node.id)}</p>
+        <div class="meta"><span><b>${node.lines}</b> líneas</span><span><b>${users.length}</b> lo usan</span><span><b>${imports.length}</b> imports</span></div>
+        <section><h2>Exporta (${node.exports.length})</h2>${node.exports.length ? `<div class="exp">${node.exports.map((item) => `<span style="border-color:${EXPORT_COLORS[item.kind] ?? "#9a9a9a"}" title="${esc(item.kind)}">${esc(item.name)}</span>`).join("")}</div>` : `<p class="empty">No exporta nada.</p>`}</section>
+        <section><h2>Usado por (${users.length})</h2>${users.length ? users.map((link) => fileRow(link.source.id ?? link.source, names(link.names))).join("") : `<p class="empty">Ningún archivo lo importa.</p>`}</section>
+        <section><h2>Importa (${imports.length})</h2>${imports.length ? imports.map((link) => fileRow(link.target.id ?? link.target, names(link.names))).join("") : `<p class="empty">No importa archivos del proyecto.</p>`}</section>
+        <section><h2>Paquetes</h2>${node.packages.length ? `<div class="pkgs">${node.packages.map((p) => `<span>${esc(p)}</span>`).join("")}</div>` : `<p class="empty">Ninguno.</p>`}</section>`;
+};
+
+const select = (id) => {
+    state.selected = id;
+    renderDetail();
+    paint();
+};
+
+const renderHits = () => {
+    const hits = state.query ? DATA.nodes.filter(matches).sort((a, b) => b.degree - a.degree).slice(0, 8) : [];
+    $("hits").innerHTML = hits.map((node) => fileRow(node.id, node.group)).join("") ||
+        (state.query ? `<p class="empty" style="padding:6px 8px">Sin resultados.</p>` : "");
+};
+
+document.addEventListener("click", (event) => {
+    const go = event.target.closest("[data-go]");
+    if (go) {
+        const id = go.dataset.go;
+        const node = byId.get(id);
+        let rebuilt = false;
+        if (!state.kinds.has(node.kind)) { state.kinds.add(node.kind); rebuilt = true; }
+        if (!state.projects.has(node.project)) { state.projects.add(node.project); rebuilt = true; }
+        if (rebuilt) { renderChips(); build(); persist(); }
+        select(id);
+        focusNode(id);
+        return;
+    }
+    if (event.target.closest("#close")) return select(null);
+    const kind = event.target.closest("[data-kind]");
+    const project = event.target.closest("[data-project]");
+    if (!kind && !project) return;
+    const [set, value] = kind ? [state.kinds, kind.dataset.kind] : [state.projects, project.dataset.project];
+    if (set.has(value)) set.delete(value); else set.add(value);
+    renderChips(); build(); persist();
+});
+svg.on("click", () => { if (state.selected) select(null); });
+$("q").addEventListener("input", (event) => { state.query = event.target.value.trim().toLowerCase(); renderHits(); paint(); });
+$("q").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    const first = $("hits").querySelector("[data-go]");
+    if (first) first.click();
+});
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") { state.query = ""; $("q").value = ""; renderHits(); select(null); } });
+$("types").checked = state.types;
+$("types").addEventListener("change", (event) => { state.types = event.target.checked; build(); persist(); });
+$("labels").addEventListener("change", (event) => { state.groups = event.target.checked; paint(); });
+$("zin").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1.4));
+$("zout").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.4));
+$("fit").addEventListener("click", () => fit());
+
+renderChips();
+$("loading").remove();
+build();
+fit(0);
+const resizer = new ResizeObserver(() => paintLabels());
+resizer.observe($("graph"));
+}
+</script>
+</body>
+</html>
