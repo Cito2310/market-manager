@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+:root {
+    --background-primary: #ffffff;
+    --background-primary-alt: #fafafa;
+    --background-secondary: #f6f6f6;
+    --background-secondary-alt: #ececec;
+    --background-modifier-hover: rgba(0, 0, 0, 0.05);
+    --background-modifier-active: rgba(0, 0, 0, 0.09);
+    --background-modifier-border: #e3e3e3;
+    --background-modifier-border-focus: #c4c4c4;
+    --text-normal: #222222;
+    --text-muted: #5c5c5c;
+    --text-faint: #9a9a9a;
+    --text-on-accent: #ffffff;
+    --interactive-accent: #705dcf;
+    --interactive-accent-hover: #7f6df2;
+    --accent-soft: rgba(112, 93, 207, 0.12);
+    --color-red-raw: #e93147;
+    --color-orange-raw: #d9730d;
+    --color-yellow-raw: #b8a400;
+    --color-green-raw: #08a33b;
+    --color-cyan-raw: #00a6a6;
+    --shadow-raw: 0 12px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+    color-scheme: light;
+}
+
+[data-theme="dark"] {
+    --background-primary: #1e1e1e;
+    --background-primary-alt: #242424;
+    --background-secondary: #262626;
+    --background-secondary-alt: #2e2e2e;
+    --background-modifier-hover: rgba(255, 255, 255, 0.06);
+    --background-modifier-active: rgba(255, 255, 255, 0.1);
+    --background-modifier-border: #363636;
+    --background-modifier-border-focus: #4a4a4a;
+    --text-normal: #dadada;
+    --text-muted: #a3a3a3;
+    --text-faint: #6b6b6b;
+    --text-on-accent: #ffffff;
+    --interactive-accent: #7f6df2;
+    --interactive-accent-hover: #8e7ff5;
+    --accent-soft: rgba(127, 109, 242, 0.16);
+    --color-red-raw: #fb464c;
+    --color-orange-raw: #e9973f;
+    --color-yellow-raw: #e0de71;
+    --color-green-raw: #44cf6e;
+    --color-cyan-raw: #53dfdd;
+    --shadow-raw: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    color-scheme: dark;
+}
+
+@theme inline {
+    --color-primary: var(--background-primary);
+    --color-primary-alt: var(--background-primary-alt);
+    --color-secondary: var(--background-secondary);
+    --color-secondary-alt: var(--background-secondary-alt);
+    --color-hover: var(--background-modifier-hover);
+    --color-active: var(--background-modifier-active);
+    --color-line: var(--background-modifier-border);
+    --color-line-focus: var(--background-modifier-border-focus);
+    --color-normal: var(--text-normal);
+    --color-muted: var(--text-muted);
+    --color-faint: var(--text-faint);
+    --color-on-accent: var(--text-on-accent);
+    --color-accent: var(--interactive-accent);
+    --color-accent-hover: var(--interactive-accent-hover);
+    --color-accent-soft: var(--accent-soft);
+    --color-danger: var(--color-red-raw);
+    --color-warn: var(--color-orange-raw);
+    --color-caution: var(--color-yellow-raw);
+    --color-ok: var(--color-green-raw);
+    --color-info: var(--color-cyan-raw);
+    --shadow-float: var(--shadow-raw);
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+}
+
+html,
+body,
+#root {
+    height: 100%;
+}
+
+body {
+    background: var(--background-primary);
+    color: var(--text-normal);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--background-modifier-border) transparent;
+}
+
+::selection {
+    background: var(--accent-soft);
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes flash {
+    from {
+        background: var(--accent-soft);
+    }
+    to {
+        background: transparent;
+    }
+}
+
+.animate-pop {
+    animation: pop-in 0.14s ease-out;
+}
+
+.animate-slide {
+    animation: slide-in 0.18s ease-out;
+}
+
+.animate-flash {
+    animation: flash 0.9s ease-out;
+}
+
+@media print {
+    body {
+        overflow: visible;
+        background: white;
+    }
+    body > #root {
+        display: none;
+    }
+    .print-only {
+        display: block !important;
+    }
+}
+
+.print-only {
+    display: none;
+}
