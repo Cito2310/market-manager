@@ -1,6 +1,6 @@
 // No verificado por humano
 import type { ProductApi } from "@shared/catalog/product.schema";
-import { productAdded } from "../cart/cartSlice";
+import { productAdded } from "../sales/salesSlice";
 import { weightOpened } from "../weight/weightSlice";
 import { useAppDispatch } from "@/shared/store/hooks";
 

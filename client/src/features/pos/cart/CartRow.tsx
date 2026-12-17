@@ -1,6 +1,6 @@
 // No verificado por humano
 import { Minus, Plus, Scale, X } from "lucide-react";
-import { CartLine } from "./cartSlice";
+import type { CartLine } from "./cartLines";
 import { lineTotal } from "./cartTotals";
 import { useCartRow } from "./useCartRow";
 import { cn } from "@/shared/lib/cn";

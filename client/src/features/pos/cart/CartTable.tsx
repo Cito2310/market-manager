@@ -2,12 +2,14 @@
 import { useEffect, useRef } from "react";
 import { ScanBarcode } from "lucide-react";
 import { useAppSelector } from "@/shared/store/hooks";
+import { selectActiveSale } from "../sales/salesSelectors";
 import { CartRow } from "./CartRow";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { Kbd } from "@/shared/ui/Kbd";
 
 export const CartTable = () => {
-    const { lines, selectedId, flashKey } = useAppSelector((state) => state.cart);
+    const { lines, selectedId } = useAppSelector(selectActiveSale);
+    const flashKey = useAppSelector((state) => state.sales.flashKey);
     const listRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {

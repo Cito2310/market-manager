@@ -4,7 +4,8 @@ import { useNavigate } from "react-router";
 import type { ProductApi } from "@shared/catalog/product.schema";
 import { looksLikeBarcode, parseScan } from "./parseScan";
 import { useAddProduct } from "./useAddProduct";
-import { lineRemoved, quantityIncremented, selectionMoved } from "../cart/cartSlice";
+import { lineRemoved, quantityIncremented, selectionMoved } from "../sales/salesSlice";
+import { selectActiveSale } from "../sales/salesSelectors";
 import { useAppDispatch, useAppSelector } from "@/shared/store/hooks";
 import { useProducts } from "@/features/catalog/products/useProducts";
 import { useBrands } from "@/features/catalog/brands/useBrands";
@@ -18,7 +19,7 @@ export const useScanner = () => {
     const { products, byBarcode } = useProducts();
     const { byId: brandsById } = useBrands();
     const addProduct = useAddProduct();
-    const selectedId = useAppSelector((state) => state.cart.selectedId);
+    const selectedId = useAppSelector((state) => selectActiveSale(state).selectedId);
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
 

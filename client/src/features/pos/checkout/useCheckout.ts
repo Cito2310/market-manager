@@ -2,7 +2,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import type { Payment, PaymentAccount, PaymentMethod } from "@shared/sales/ticket.schema";
 import { METHOD_ACCOUNTS, PAYMENT_METHODS } from "@shared/sales/ticket.schema";
-import { cartCleared } from "../cart/cartSlice";
+import { paymentAdded, paymentRemoved, saleCompleted } from "../sales/salesSlice";
+import { selectActiveSale } from "../sales/salesSelectors";
 import { cartTotal } from "../cart/cartTotals";
 import { autoPrintSet, checkoutHidden } from "./checkoutSlice";
 import { settlePayments, sumPayments } from "./settlePayments";
@@ -16,11 +17,10 @@ import { useMethodHotkeys } from "./useMethodHotkeys";
 
 export const useCheckout = () => {
     const { open, autoPrint } = useAppSelector((state) => state.checkout);
-    const lines = useAppSelector((state) => state.cart.lines);
+    const { number, lines, payments } = useAppSelector(selectActiveSale);
     const dispatch = useAppDispatch();
     const hide = () => dispatch(checkoutHidden());
 
-    const [payments, setPayments] = useState<Payment[]>([]);
     const [method, setMethod] = useState<PaymentMethod>("cash");
     const [account, setAccount] = useState<PaymentAccount>();
     const accounts = METHOD_ACCOUNTS[method];
@@ -33,11 +33,10 @@ export const useCheckout = () => {
 
     useEffect(() => {
         if (!open) return;
-        setPayments([]);
         setMethod("cash");
         setAccount(undefined);
-        setAmount(String(total));
-    }, [open, total]);
+        setAmount(String(remaining));
+    }, [open, number]);
 
     const focusAmount = () => requestAnimationFrame(() => document.getElementById("checkout-amount")?.focus());
 
@@ -68,7 +67,7 @@ export const useCheckout = () => {
         };
         dispatch(ticketEnqueued(ticket));
         if (autoPrint) dispatch(printTicket(ticket, settled.change));
-        dispatch(cartCleared());
+        dispatch(saleCompleted());
         hide();
         toast.success(
             settled.change > 0 ? `Venta registrada · Vuelto ${formatMoney(settled.change)}` : "Venta registrada"
@@ -79,8 +78,9 @@ export const useCheckout = () => {
     const addPayment = (value: number) => {
         const applied = method === "cash" ? value : Math.min(value, remaining);
         if (!(applied > 0)) return payments;
-        const next = [...payments, { method, account, amount: roundMoney(applied) }];
-        setPayments(next);
+        const payment: Payment = { method, account, amount: roundMoney(applied) };
+        const next = [...payments, payment];
+        dispatch(paymentAdded(payment));
         const nextRemaining = Math.max(0, roundMoney(total - sumPayments(next)));
         setAmount(nextRemaining > 0 ? String(nextRemaining) : "");
         return next;
@@ -95,12 +95,13 @@ export const useCheckout = () => {
     };
 
     const removePayment = (index: number) => {
-        setPayments(payments.filter((_, position) => position !== index));
+        dispatch(paymentRemoved(index));
         focusAmount();
     };
 
     return {
         open,
+        number,
         close: hide,
         lines,
         total,

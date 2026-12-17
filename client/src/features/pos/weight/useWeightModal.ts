@@ -1,7 +1,7 @@
 // No verificado por humano
 import { FormEvent, useEffect, useState } from "react";
 import { weightClosed } from "./weightSlice";
-import { productAdded } from "../cart/cartSlice";
+import { productAdded } from "../sales/salesSlice";
 import { useAppDispatch, useAppSelector } from "@/shared/store/hooks";
 import { parseDecimal, roundMoney } from "@/shared/lib/format";
 

@@ -1,7 +1,6 @@
 // No verificado por humano
+import type { CartLine, EditingField } from "./cartLines";
 import {
-    CartLine,
-    EditingField,
     editingStarted,
     editingStopped,
     lineRemoved,
@@ -9,14 +8,16 @@ import {
     quantityIncremented,
     quantitySet,
     unitPriceSet
-} from "./cartSlice";
+} from "../sales/salesSlice";
+import { selectActiveSale } from "../sales/salesSelectors";
 import { useAppDispatch, useAppSelector } from "@/shared/store/hooks";
 
 const focusScan = () => requestAnimationFrame(() => document.getElementById("pos-scan")?.focus());
 
 export const useCartRow = (line: CartLine) => {
-    const selected = useAppSelector((state) => state.cart.selectedId === line.productId);
-    const editing = useAppSelector((state) => (state.cart.selectedId === line.productId ? state.cart.editing : null));
+    const sale = useAppSelector(selectActiveSale);
+    const selected = sale.selectedId === line.productId;
+    const editing = selected ? sale.editing : null;
     const dispatch = useAppDispatch();
     const { productId } = line;
     const select = () => dispatch(lineSelected(productId));

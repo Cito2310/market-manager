@@ -1,5 +1,5 @@
 // No verificado por humano
-import type { CartLine } from "./cartSlice";
+import type { CartLine } from "./cartLines";
 import { roundMoney } from "@/shared/lib/format";
 
 export const lineTotal = (line: CartLine): number => roundMoney(line.unitPrice * line.quantity);

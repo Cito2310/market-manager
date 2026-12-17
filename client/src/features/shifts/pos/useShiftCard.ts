@@ -7,6 +7,8 @@ import { durationMs } from "../domain/duration";
 import { useAppDispatch, useAppSelector } from "@/shared/store/hooks";
 import { useHotkey } from "@/shared/hooks/useHotkey";
 import { useNow } from "@/shared/hooks/useNow";
+import { confirm } from "@/shared/feedback/confirm/confirm";
+import { selectPendingSaleCount } from "@/features/pos/sales/salesSelectors";
 
 export const useShiftCard = () => {
     const dispatch = useAppDispatch();
@@ -15,8 +17,20 @@ export const useShiftCard = () => {
     const printReport = usePrintShiftReport();
     const now = useNow();
     const blocked = useAppSelector((state) => state.checkout.open || state.closeShift.shiftId !== null);
+    const pendingSales = useAppSelector(selectPendingSaleCount);
 
-    const requestClose = () => myOpenShift && dispatch(closeShiftRequested(myOpenShift._id));
+    const confirmPendingSales = () =>
+        confirm({
+            title: "Ventas sin cobrar",
+            message: `Hay ${pendingSales === 1 ? "1 venta" : `${pendingSales} ventas`} sin cobrar en la caja. Van a quedar guardadas, pero no se cuentan en este turno.`,
+            confirmLabel: "Cerrar turno igual"
+        });
+
+    const requestClose = async () => {
+        if (!myOpenShift) return;
+        if (pendingSales > 0 && !(await confirmPendingSales())) return;
+        dispatch(closeShiftRequested(myOpenShift._id));
+    };
 
     useHotkey("f9", requestClose, { enabled: Boolean(myOpenShift) && !blocked });
 

@@ -16,7 +16,7 @@ export const CheckoutModal = () => {
     const checkout = useCheckout();
 
     return (
-        <Modal open={checkout.open} onClose={checkout.close} title="Cobrar" width="max-w-xl">
+        <Modal open={checkout.open} onClose={checkout.close} title={`Cobrar · Venta ${checkout.number}`} width="max-w-xl">
             <form onSubmit={checkout.submit} className="flex flex-col gap-5 p-5">
                 <div className="grid grid-cols-3 gap-3">
                     <div className="rounded-lg bg-secondary p-3">

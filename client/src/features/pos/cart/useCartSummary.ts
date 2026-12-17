@@ -1,12 +1,13 @@
 // No verificado por humano
-import { cartCleared } from "./cartSlice";
+import { cartCleared } from "../sales/salesSlice";
+import { selectActiveSale } from "../sales/salesSelectors";
 import { useAppDispatch, useAppSelector } from "@/shared/store/hooks";
 import { cartSavings, cartTotal, cartUnits } from "./cartTotals";
 import { checkoutShown } from "../checkout/checkoutSlice";
 import { confirm } from "@/shared/feedback/confirm/confirm";
 
 export const useCartSummary = () => {
-    const lines = useAppSelector((state) => state.cart.lines);
+    const lines = useAppSelector((state) => selectActiveSale(state).lines);
     const dispatch = useAppDispatch();
 
     const cancelSale = async () => {

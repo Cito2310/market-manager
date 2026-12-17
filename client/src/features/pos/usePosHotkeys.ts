@@ -1,14 +1,15 @@
 // No verificado por humano
-import { editingStarted, undone } from "./cart/cartSlice";
+import { editingStarted, undone } from "./sales/salesSlice";
+import { selectActiveSale, selectPosBlocked } from "./sales/salesSelectors";
+import { useSaleHotkeys } from "./sales/useSaleHotkeys";
 import { checkoutShown } from "./checkout/checkoutSlice";
+import { focusScan } from "./focusScan";
 import { useAppDispatch, useAppSelector } from "@/shared/store/hooks";
 import { useHotkey } from "@/shared/hooks/useHotkey";
 
-const focusScan = () => document.getElementById("pos-scan")?.focus();
-
 export const usePosHotkeys = () => {
-    const hasLines = useAppSelector((state) => state.cart.lines.length > 0);
-    const enabled = !useAppSelector((state) => state.checkout.open || state.closeShift.shiftId !== null);
+    const hasLines = useAppSelector((state) => selectActiveSale(state).lines.length > 0);
+    const enabled = !useAppSelector(selectPosBlocked);
     const dispatch = useAppDispatch();
 
     useHotkey("f4", () => hasLines && dispatch(checkoutShown()), { enabled });
@@ -17,4 +18,5 @@ export const usePosHotkeys = () => {
     useHotkey("mod+z", () => dispatch(undone()), { enabled, allowInInputs: false });
     useHotkey("f6", focusScan, { enabled });
     useHotkey("/", focusScan, { enabled, allowInInputs: false });
+    useSaleHotkeys(enabled);
 };
