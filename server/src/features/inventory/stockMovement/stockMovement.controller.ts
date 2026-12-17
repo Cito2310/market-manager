@@ -1,11 +1,12 @@
 // No verificado por humano
 import { Request, Response } from "express";
-import { StockMovementCreate } from "../../../../../shared/inventory/stockMovement.schema.js";
+import { StockMovementCreate, StockMovementQuery } from "../../../../../shared/inventory/stockMovement.schema.js";
 import { StockMovementModel } from "./stockMovement.model.js";
 import { registerStockMovement } from "./registerStockMovement.js";
+import { buildStockMovementFilter } from "./buildStockMovementFilter.js";
 
 export const getStockMovements = async (req: Request, res: Response) => {
-    const stockMovements = await StockMovementModel.find();
+    const stockMovements = await StockMovementModel.find(buildStockMovementFilter(req.query as StockMovementQuery));
     res.status(200).json(stockMovements);
 };
 

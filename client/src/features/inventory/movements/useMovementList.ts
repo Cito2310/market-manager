@@ -1,23 +1,23 @@
 // No verificado por humano
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { matchesMovement, PeriodFilter, periodStart, TypeFilter } from "./movementFilterRules";
+import { matchesMovement, PeriodFilter, periodRange, TypeFilter } from "./movementFilterRules";
 import { useStockMovements } from "../hooks/useStockMovements";
 import { useProducts } from "@/features/catalog/products/useProducts";
 import { fuzzyFilter } from "@/shared/lib/search";
 
 export const useMovementList = () => {
     const [params, setParams] = useSearchParams();
-    const { movements, isLoading } = useStockMovements();
+    const [period, setPeriod] = useState<PeriodFilter>("30d");
+    const range = useMemo(() => periodRange(period), [period]);
+    const { movements, currentData, isFetching } = useStockMovements(range);
     const { byId } = useProducts();
     const [search, setSearch] = useState("");
     const [type, setType] = useState<TypeFilter>("all");
-    const [period, setPeriod] = useState<PeriodFilter>("30d");
     const productId = params.get("product") ?? "";
 
     const visible = useMemo(() => {
-        const since = periodStart(period);
-        const filtered = movements.filter((movement) => matchesMovement(movement, { type, since, productId }));
+        const filtered = movements.filter((movement) => matchesMovement(movement, { type, productId }));
         if (!search.trim()) return filtered;
         const matched = fuzzyFilter(
             filtered,
@@ -48,8 +48,8 @@ export const useMovementList = () => {
     };
 
     return {
-        isLoading,
-        total: movements.length,
+        isLoading: isFetching && !currentData,
+        noHistory: period === "all" && movements.length === 0,
         visible,
         search,
         setSearch,

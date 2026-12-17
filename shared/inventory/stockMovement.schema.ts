@@ -46,7 +46,15 @@ export const stockMovementCreateSchema = z.discriminatedUnion("type", [
     })
 ]);
 
+export const stockMovementQuerySchema = z
+    .object({
+        from: z.coerce.date().optional(),
+        to: z.coerce.date().optional()
+    })
+    .refine(({ from, to }) => !from || !to || from <= to, { error: "Invalid date range", path: ["to"] });
+
 // TYPES
 export type StockMovementType = z.infer<typeof stockMovementTypeSchema>;
 export type StockMovement = z.infer<typeof stockMovementSchema>;
 export type StockMovementCreate = z.infer<typeof stockMovementCreateSchema>;
+export type StockMovementQuery = z.infer<typeof stockMovementQuerySchema>;

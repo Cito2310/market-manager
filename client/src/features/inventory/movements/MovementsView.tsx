@@ -27,14 +27,14 @@ export const MovementsView = () => {
             ) : list.visible.length === 0 ? (
                 <EmptyState
                     icon={History}
-                    title={list.total === 0 ? "Todavía no hay movimientos" : "Sin movimientos en este filtro"}
+                    title={list.noHistory ? "Todavía no hay movimientos" : "Sin movimientos en este filtro"}
                     description={
-                        list.total === 0
+                        list.noHistory
                             ? "Registrá compras, mermas o ajustes para empezar a llevar el historial."
                             : "Probá con un período más amplio u otro tipo."
                     }
                     action={
-                        list.total === 0 || !list.hasFilters ? (
+                        list.noHistory || !list.hasFilters ? (
                             <Button
                                 variant="primary"
                                 onClick={() => openMovement(list.productId ? { productId: list.productId } : undefined)}

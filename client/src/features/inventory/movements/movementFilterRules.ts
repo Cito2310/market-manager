@@ -2,6 +2,7 @@
 import type { StockMovement, StockMovementType } from "@shared/inventory/stockMovement.schema";
 import { STOCK_MOVEMENT_TYPES } from "@shared/inventory/stockMovement.schema";
 import { MOVEMENT_TYPE_META } from "../domain/movementTypes";
+import type { StockMovementRange } from "../stockMovementsApi";
 
 export type TypeFilter = "all" | StockMovementType;
 export type PeriodFilter = "today" | "7d" | "30d" | "all";
@@ -15,13 +16,12 @@ export const periodStart = (period: PeriodFilter, now = new Date()): number => {
     return today - (period === "7d" ? 6 : 29) * DAY;
 };
 
-export const matchesMovement = (
-    movement: StockMovement,
-    filters: { type: TypeFilter; since: number; productId: string }
-): boolean =>
+export const periodRange = (period: PeriodFilter): StockMovementRange =>
+    period === "all" ? {} : { from: new Date(periodStart(period)).toISOString() };
+
+export const matchesMovement = (movement: StockMovement, filters: { type: TypeFilter; productId: string }): boolean =>
     (filters.type === "all" || movement.type === filters.type) &&
-    (!filters.productId || movement.productId === filters.productId) &&
-    new Date(movement.createdAt).getTime() >= filters.since;
+    (!filters.productId || movement.productId === filters.productId);
 
 export const TYPE_FILTER_OPTIONS: { value: TypeFilter; label: string }[] = [
     { value: "all", label: "Todos los tipos" },

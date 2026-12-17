@@ -3,10 +3,12 @@ import { useMemo } from "react";
 import { useInventoryAlerts } from "./hooks/useInventoryAlerts";
 import { useStockMovements } from "./hooks/useStockMovements";
 import { useOpenMovement } from "./movement/useOpenMovement";
+import { periodRange } from "./movements/movementFilterRules";
 
 export const useInventorySidebar = () => {
     const alerts = useInventoryAlerts();
-    const { movements } = useStockMovements();
+    const range = useMemo(() => periodRange("today"), []);
+    const { movements } = useStockMovements(range);
     const openMovement = useOpenMovement();
 
     const todayCount = useMemo(() => {

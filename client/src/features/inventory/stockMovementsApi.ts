@@ -3,22 +3,19 @@ import type { StockMovement, StockMovementCreate } from "@shared/inventory/stock
 import { baseApi } from "@/shared/api/baseApi";
 import { onMutationDone } from "@/shared/api/mutations";
 
+export type StockMovementRange = { from?: string; to?: string };
+
 const stockMovementsApi = baseApi.injectEndpoints({
     endpoints: (build) => ({
-        getStockMovements: build.query<StockMovement[], void>({
-            query: () => ({ url: "/stock-movements" }),
+        getStockMovements: build.query<StockMovement[], StockMovementRange>({
+            query: (range) => ({ url: "/stock-movements", params: range }),
             providesTags: ["StockMovements"]
         }),
         createStockMovement: build.mutation<StockMovement, StockMovementCreate>({
             query: (body) => ({ url: "/stock-movements", method: "POST", body }),
             onQueryStarted: (_body, api) =>
-                onMutationDone(api, (movement) => {
-                    api.dispatch(
-                        stockMovementsApi.util.updateQueryData("getStockMovements", undefined, (list) => {
-                            list.push(movement);
-                        })
-                    );
-                    api.dispatch(baseApi.util.invalidateTags(["Products"]));
+                onMutationDone(api, () => {
+                    api.dispatch(baseApi.util.invalidateTags(["StockMovements", "Products"]));
                 })
         })
     })

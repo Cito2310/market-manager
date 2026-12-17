@@ -1,13 +1,16 @@
 // No verificado por humano
 import { useMemo } from "react";
 import type { StockMovement } from "@shared/inventory/stockMovement.schema";
-import { useGetStockMovementsQuery } from "../stockMovementsApi";
+import { StockMovementRange, useGetStockMovementsQuery } from "../stockMovementsApi";
 
 const timeOf = (movement: StockMovement): number => new Date(movement.createdAt).getTime();
 
-export const useStockMovements = () => {
-    const query = useGetStockMovementsQuery(undefined, { pollingInterval: 60_000 });
-    const movements = useMemo(() => [...(query.data ?? [])].sort((a, b) => timeOf(b) - timeOf(a)), [query.data]);
+export const useStockMovements = (range: StockMovementRange = {}) => {
+    const query = useGetStockMovementsQuery(range, { pollingInterval: 60_000 });
+    const movements = useMemo(
+        () => [...(query.currentData ?? [])].sort((a, b) => timeOf(b) - timeOf(a)),
+        [query.currentData]
+    );
     const byProduct = useMemo(() => {
         const map = new Map<string, StockMovement[]>();
         for (const movement of movements) {
