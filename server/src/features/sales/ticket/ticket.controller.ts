@@ -1,11 +1,12 @@
 import { Request, Response } from "express";
 import { Types } from "mongoose";
-import { Item, TicketCreate } from "../../../../../shared/sales/ticket.schema.js";
+import { Item, TicketCreate, TicketQuery } from "../../../../../shared/sales/ticket.schema.js";
 import { TicketModel } from "./ticket.model.js";
 import { assertItemsRefs } from "./assertItemsRefs.js";
 import { ProductModel } from "../../catalog/product/product.model.js";
 import { StockMovementModel } from "../../inventory/stockMovement/stockMovement.model.js";
 import { assertOpenShift } from "../shiftSession/findOpenShift.js";
+import { buildTicketFilter } from "./buildTicketFilter.js";
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
 
@@ -51,7 +52,7 @@ const discountStock = async (items: Item[], ticketId: string, userId: Types.Obje
 };
 
 export const getTickets = async (req: Request, res: Response) => {
-    const tickets = await TicketModel.find().sort({ occurredAt: -1 });
+    const tickets = await TicketModel.find(buildTicketFilter(req.query as TicketQuery)).sort({ occurredAt: -1 });
     res.status(200).json(tickets);
 };
 

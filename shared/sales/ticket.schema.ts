@@ -51,6 +51,13 @@ export const ticketSchema = z
 // INPUT-SCHEMA
 export const ticketCreateSchema = ticketSchema.omit({ createdAt: true, createdBy: true, shiftSessionId: true });
 
+export const ticketQuerySchema = z
+    .object({
+        from: z.coerce.date().optional(),
+        to: z.coerce.date().optional()
+    })
+    .refine(({ from, to }) => !from || !to || from <= to, { message: "Rango de fechas inválido", path: ["to"] });
+
 // TYPES
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 export type PaymentAccount = z.infer<typeof paymentAccountSchema>;
@@ -58,3 +65,4 @@ export type Item = z.infer<typeof itemSchema>;
 export type Payment = z.infer<typeof paymentSchema>;
 export type Ticket = z.infer<typeof ticketSchema>;
 export type TicketCreate = z.infer<typeof ticketCreateSchema>;
+export type TicketQuery = z.infer<typeof ticketQuerySchema>;

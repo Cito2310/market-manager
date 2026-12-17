@@ -3,13 +3,15 @@ import { useMemo } from "react";
 import type { ShiftSession, ShiftSummary } from "@shared/sales/shiftSession.schema";
 import { EMPTY_SUMMARY, summarizeTickets } from "../domain/shiftSummary";
 import { useGetTicketsQuery } from "@/features/pos/tickets/ticketsApi";
+import { openShiftsRange } from "../domain/shiftRange";
 
 export const useLiveSummaries = (shifts: ShiftSession[]) => {
     const openIds = useMemo(
         () => new Set(shifts.filter((shift) => shift.status === "open").map((shift) => shift._id)),
         [shifts]
     );
-    const { data: tickets = [] } = useGetTicketsQuery(undefined, { skip: openIds.size === 0, pollingInterval: 60_000 });
+    const range = useMemo(() => openShiftsRange(shifts), [shifts]);
+    const { data: tickets = [] } = useGetTicketsQuery(range, { skip: openIds.size === 0, pollingInterval: 60_000 });
 
     return useMemo(() => {
         const grouped = new Map<string, typeof tickets>();
