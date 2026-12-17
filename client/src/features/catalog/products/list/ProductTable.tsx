@@ -8,6 +8,7 @@ import { cn } from "@/shared/lib/cn";
 import { formatMoney, formatNumber, titleCase } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui/Badge";
 import { useScrollReset } from "./useScrollReset";
+import { StockCell } from "./StockCell";
 
 type ProductTableProps = {
     products: ProductApi[];
@@ -18,7 +19,7 @@ type ProductTableProps = {
     onSelect: (id: string) => void;
 };
 
-const COLUMNS = "grid-cols-[minmax(14rem,2fr)_minmax(10rem,1.2fr)_7rem]";
+const COLUMNS = "grid-cols-[minmax(14rem,2fr)_minmax(10rem,1.2fr)_6.5rem_7rem]";
 
 const SortHeader = ({
     label,
@@ -62,6 +63,7 @@ export const ProductTable = ({ products, scrollKey, sort, onSort, selectedId, on
                 >
                     <SortHeader label="Producto" sortKey="name" sort={sort} onSort={onSort} />
                     <span>Categoría</span>
+                    <SortHeader label="Stock" sortKey="stock" sort={sort} onSort={onSort} align="right" />
                     <SortHeader label="Precio" sortKey="price" sort={sort} onSort={onSort} align="right" />
                 </div>
                 {products.map((product) => (
@@ -87,6 +89,7 @@ export const ProductTable = ({ products, scrollKey, sort, onSort, selectedId, on
                             </span>
                         </div>
                         <span className="truncate text-xs text-muted">{pathOf(product.details.categoryId)}</span>
+                        <StockCell product={product} />
                         <span className="tabular text-right font-medium">{formatMoney(product.sell.salePrice)}</span>
                     </div>
                 ))}

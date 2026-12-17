@@ -1,3 +1,4 @@
+// No verificado por humano
 import type { Alerts, ProductApi, ProductCreate, ProductUpdate, SizeUnit } from "@shared/catalog/product.schema";
 import { parseDecimal } from "@/shared/lib/format";
 
@@ -11,9 +12,22 @@ export type ProductForm = {
     salePrice: string;
     weighable: boolean;
     active: boolean;
+    alerts: AlertsForm;
 };
 
-const DEFAULT_ALERTS: Alerts = { enabled: false, warning: 0, low: 0, critical: 0 };
+export type AlertsForm = { enabled: boolean; warning: string; low: string; critical: string };
+
+const DEFAULT_ALERTS: AlertsForm = { enabled: false, warning: "", low: "", critical: "" };
+
+const alertsToForm = (alerts: Alerts): AlertsForm =>
+    alerts.enabled
+        ? {
+              enabled: true,
+              warning: String(alerts.warning).replace(".", ","),
+              low: String(alerts.low).replace(".", ","),
+              critical: String(alerts.critical).replace(".", ",")
+          }
+        : DEFAULT_ALERTS;
 
 export const emptyForm = (barcode?: string | null): ProductForm => ({
     name: "",
@@ -24,7 +38,8 @@ export const emptyForm = (barcode?: string | null): ProductForm => ({
     sizeUnit: "unit",
     salePrice: "",
     weighable: false,
-    active: true
+    active: true,
+    alerts: DEFAULT_ALERTS
 });
 
 export const formFromProduct = (product: ProductApi, copy = false): ProductForm => ({
@@ -36,7 +51,8 @@ export const formFromProduct = (product: ProductApi, copy = false): ProductForm 
     sizeUnit: product.details.sizeUnit,
     salePrice: String(product.sell.salePrice),
     weighable: product.sell.weighable,
-    active: copy ? true : product.active
+    active: copy ? true : product.active,
+    alerts: alertsToForm(product.inventory.alerts)
 });
 
 const FORM_FIELDS = new Set<string>(Object.keys(emptyForm()));
@@ -55,6 +71,16 @@ const toDetails = (form: ProductForm) => ({
     sizeUnit: form.sizeUnit
 });
 
+const toAlerts = ({ alerts }: ProductForm): Alerts =>
+    alerts.enabled
+        ? {
+              enabled: true,
+              warning: toNumber(alerts.warning),
+              low: toNumber(alerts.low),
+              critical: toNumber(alerts.critical)
+          }
+        : { enabled: false, warning: 0, low: 0, critical: 0 };
+
 const toSell = (form: ProductForm, cost: number) => ({
     cost,
     salePrice: toNumber(form.salePrice),
@@ -64,14 +90,14 @@ const toSell = (form: ProductForm, cost: number) => ({
 export const toCreateInput = (form: ProductForm): ProductCreate => ({
     details: toDetails(form),
     sell: toSell(form, 0),
-    inventory: { batches: [], alerts: DEFAULT_ALERTS },
+    inventory: { batches: [], alerts: toAlerts(form) },
     active: form.active
 });
 
 export const toUpdateInput = (form: ProductForm, product: ProductApi, version: number): ProductUpdate => ({
     details: toDetails(form),
     sell: toSell(form, product.sell.cost),
-    inventory: { alerts: product.inventory.alerts },
+    inventory: { alerts: toAlerts(form) },
     active: form.active,
     __v: version
 });

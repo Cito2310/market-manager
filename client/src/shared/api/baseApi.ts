@@ -1,3 +1,4 @@
+// No verificado por humano
 import { createApi, retry } from "@reduxjs/toolkit/query/react";
 import type { BaseQueryFn } from "@reduxjs/toolkit/query/react";
 import type { ApiError } from "./apiError";
@@ -49,7 +50,7 @@ const requestWithRetry = retry(
 export const baseApi = createApi({
     reducerPath: "api",
     baseQuery: requestWithRetry as BaseQueryFn<Request, unknown, ApiError>,
-    tagTypes: ["Products"],
+    tagTypes: ["Products", "StockMovements"],
     refetchOnFocus: true,
     refetchOnReconnect: true,
     keepUnusedDataFor: 300,

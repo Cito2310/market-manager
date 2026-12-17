@@ -14,6 +14,9 @@ import { toast } from "@/shared/feedback/toast/toast";
 
 type ProductBody = ProductCreate | ProductUpdate;
 type ResolverContext = { product?: ProductApi; version: number };
+type Base = { version: number; snapshot: string };
+
+const snapshotOf = (values: ProductForm): string => JSON.stringify(values);
 
 export const useProductForm = () => {
     const params = useEditorParams();
@@ -23,7 +26,8 @@ export const useProductForm = () => {
     const [deactivateProduct] = useDeactivateProductMutation();
     const isNew = params.editId === "new";
     const product = !isNew && params.editId ? byId.get(params.editId) : undefined;
-    const [baseVersion, setBaseVersion] = useState(0);
+    const [base, setBase] = useState<Base>({ version: 0, snapshot: "" });
+    const baseVersion = base.version;
 
     const contextRef = useRef<ResolverContext>({ version: 0 });
     contextRef.current = { product, version: baseVersion };
@@ -44,7 +48,7 @@ export const useProductForm = () => {
 
     const load = (values: ProductForm, version = 0) => {
         form.reset(values);
-        setBaseVersion(version);
+        setBase({ version, snapshot: snapshotOf(values) });
     };
 
     useEffect(() => {
@@ -57,12 +61,18 @@ export const useProductForm = () => {
     }, [params.editId, params.from, params.barcode, Boolean(product)]);
 
     const dirty = form.formState.isDirty;
-    const stale = Boolean(product && product.__v !== baseVersion);
+    const versionChanged = Boolean(product && product.__v !== baseVersion);
     const saving = createState.isLoading || updateState.isLoading;
+    const onlyStockChanged = Boolean(
+        product && versionChanged && snapshotOf(formFromProduct(product)) === base.snapshot
+    );
+    const stale = versionChanged && !onlyStockChanged;
 
     useEffect(() => {
-        if (product && stale && !dirty && !saving) load(formFromProduct(product), product.__v);
-    }, [product, stale, dirty, saving]);
+        if (!product || saving) return;
+        if (onlyStockChanged) setBase((current) => ({ ...current, version: product.__v }));
+        else if (stale && !dirty) load(formFromProduct(product), product.__v);
+    }, [product, stale, onlyStockChanged, dirty, saving]);
 
     const productsLoaded = byId.size > 0;
     useEffect(() => {

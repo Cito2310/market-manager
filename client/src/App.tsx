@@ -1,3 +1,4 @@
+// No verificado por humano
 import { Navigate, Route, Routes } from "react-router";
 import { AppLayout } from "./shared/layout/AppLayout";
 import { LoginPage } from "./features/auth/LoginPage";
@@ -10,6 +11,10 @@ import { ProductsView } from "./features/catalog/products/ProductsView";
 import { CategoriesView } from "./features/catalog/categories/CategoriesView";
 import { BrandsView } from "./features/catalog/brands/BrandsView";
 import { UsersPage } from "./features/users/UsersPage";
+import { InventoryPage } from "./features/inventory/InventoryPage";
+import { StockView } from "./features/inventory/stock/StockView";
+import { MovementsView } from "./features/inventory/movements/MovementsView";
+import { ExpirationsView } from "./features/inventory/expirations/ExpirationsView";
 import { Toaster } from "./shared/feedback/toast/Toaster";
 import { ConfirmDialog } from "./shared/feedback/confirm/ConfirmDialog";
 
@@ -33,6 +38,12 @@ export const App = () => {
                         <Route path="products" element={<ProductsView />} />
                         <Route path="categories" element={<CategoriesView />} />
                         <Route path="brands" element={<BrandsView />} />
+                    </Route>
+                    <Route path="/inventory" element={<InventoryPage />}>
+                        <Route index element={<Navigate to="stock" replace />} />
+                        <Route path="stock" element={<StockView />} />
+                        <Route path="movements" element={<MovementsView />} />
+                        <Route path="expirations" element={<ExpirationsView />} />
                     </Route>
                     <Route
                         path="/users"

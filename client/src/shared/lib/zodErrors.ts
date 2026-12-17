@@ -1,3 +1,4 @@
+// No verificado por humano
 import type { z } from "zod";
 
 export const messageFor = (issue: z.core.$ZodIssue): string => {
@@ -8,5 +9,8 @@ export const messageFor = (issue: z.core.$ZodIssue): string => {
     if (issue.code === "too_big") return issue.origin === "string" ? "Demasiado largo" : "Valor demasiado alto";
     if (issue.message === "Invalid barcode") return "Código inválido (4 a 14 dígitos)";
     if (issue.message === "Barcodes must be unique") return "Hay códigos repetidos";
+    if (issue.message === "Alerts must follow warning >= low >= critical")
+        return "Los umbrales deben cumplir Atención ≥ Bajo ≥ Crítico";
+    if (issue.message === "Quantity cannot be 0") return "La cantidad no puede ser 0";
     return issue.message;
 };

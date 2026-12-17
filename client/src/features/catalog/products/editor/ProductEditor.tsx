@@ -1,8 +1,10 @@
+// No verificado por humano
 import { Copy, Power, RefreshCw, X } from "lucide-react";
 import { FormProvider } from "react-hook-form";
 import { useProductForm } from "./useProductForm";
 import { DetailsSection } from "./DetailsSection";
 import { SellSection } from "./SellSection";
+import { InventorySection } from "./InventorySection";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
 import { Badge } from "@/shared/ui/Badge";
@@ -48,6 +50,7 @@ export const ProductEditor = () => {
                 <FormProvider {...editor.form}>
                     <DetailsSection />
                     <SellSection />
+                    <InventorySection product={editor.product} />
                 </FormProvider>
                 {editor.product && (
                     <p className="px-5 py-3 text-[11px] text-faint">

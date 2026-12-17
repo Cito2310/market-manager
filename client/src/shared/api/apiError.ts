@@ -1,3 +1,4 @@
+// No verificado por humano
 type FieldError = { path: string; message: string };
 
 export type ApiError = { status: number; message: string; errors: FieldError[] };
@@ -33,6 +34,8 @@ const MESSAGES: Record<string, string> = {
     "Category has products": "La categoría tiene productos asociados",
     "Category has subcategories": "La categoría tiene subcategorías",
     "Invalid data": "Datos inválidos",
+    "Not enough stock": "No hay stock suficiente para este movimiento",
+    "Quantity cannot be 0": "La cantidad no puede ser 0",
     "Route not found": "Ruta no encontrada"
 };
 

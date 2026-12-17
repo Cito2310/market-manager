@@ -1,8 +1,10 @@
+// No verificado por humano
 import { Outlet } from "react-router";
 import { Ribbon } from "./Ribbon";
 import { StatusBar } from "./StatusBar";
 import { Receipt } from "@/features/pos/tickets/Receipt";
 import { useTicketSync } from "@/features/pos/tickets/useTicketSync";
+import { MovementModal } from "@/features/inventory/movement/MovementModal";
 
 export const AppLayout = () => {
     useTicketSync();
@@ -17,6 +19,7 @@ export const AppLayout = () => {
             </div>
             <StatusBar />
             <Receipt />
+            <MovementModal />
         </div>
     );
 };

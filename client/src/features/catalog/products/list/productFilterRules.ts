@@ -1,8 +1,9 @@
 // No verificado por humano
 import type { ProductApi } from "@shared/catalog/product.schema";
+import { stockOf } from "@/features/inventory/domain/stockLevels";
 
 export type StatusFilter = "active" | "inactive" | "all";
-export type SortKey = "name" | "price";
+export type SortKey = "name" | "price" | "stock";
 export type Sort = { key: SortKey; direction: 1 | -1 };
 
 export const matchesStatus = (product: ProductApi, status: StatusFilter): boolean =>
@@ -10,7 +11,8 @@ export const matchesStatus = (product: ProductApi, status: StatusFilter): boolea
 
 const SORT_VALUE: Record<SortKey, (product: ProductApi) => number | string> = {
     name: (product) => product.details.name,
-    price: (product) => product.sell.salePrice
+    price: (product) => product.sell.salePrice,
+    stock: (product) => stockOf(product)
 };
 
 export const sortProducts = (products: ProductApi[], sort: Sort): ProductApi[] =>

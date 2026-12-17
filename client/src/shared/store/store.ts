@@ -7,6 +7,7 @@ import { checkoutInitialState, checkoutSlice } from "@/features/pos/checkout/che
 import { printSlice } from "@/features/pos/tickets/printSlice";
 import { ticketQueueInitialState, ticketQueueSlice } from "@/features/pos/tickets/ticketQueueSlice";
 import { weightSlice } from "@/features/pos/weight/weightSlice";
+import { movementSlice } from "@/features/inventory/movement/movementSlice";
 import { toastSlice } from "@/shared/feedback/toast/toastSlice";
 import { confirmSlice } from "@/shared/feedback/confirm/confirmSlice";
 import { baseApi } from "@/shared/api/baseApi";
@@ -20,6 +21,7 @@ const rootReducer = combineReducers({
     print: printSlice.reducer,
     ticketQueue: ticketQueueSlice.reducer,
     weight: weightSlice.reducer,
+    movement: movementSlice.reducer,
     toast: toastSlice.reducer,
     confirm: confirmSlice.reducer,
     [baseApi.reducerPath]: baseApi.reducer

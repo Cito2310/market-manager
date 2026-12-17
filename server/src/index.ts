@@ -1,3 +1,4 @@
+// No verificado por humano
 import express from "express";
 import cors from "cors";
 import { env } from "./config/env.js";
@@ -7,6 +8,7 @@ import { brandRoutes } from "./features/catalog/brand/brand.routes.js";
 import { authRoutes } from "./features/auth/auth.routes.js";
 import { productRoutes } from "./features/catalog/product/product.routes.js";
 import { ticketRoutes } from "./features/sales/ticket/ticket.routes.js";
+import { stockMovementRoutes } from "./features/inventory/stockMovement/stockMovement.routes.js";
 import { errorHandler, notFound } from "./middlewares/errors.js";
 
 const app = express();
@@ -23,6 +25,7 @@ app.use("/api/brands", brandRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/tickets", ticketRoutes);
+app.use("/api/stock-movements", stockMovementRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

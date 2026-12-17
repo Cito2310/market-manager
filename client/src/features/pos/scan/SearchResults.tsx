@@ -5,6 +5,7 @@ import { useBrands } from "@/features/catalog/brands/useBrands";
 import { cn } from "@/shared/lib/cn";
 import { formatMoney, formatNumber, titleCase } from "@/shared/lib/format";
 import { Kbd } from "@/shared/ui/Kbd";
+import { StockHint } from "@/features/inventory/components/StockHint";
 
 type SearchResultsProps = {
     results: ProductApi[];
@@ -55,6 +56,7 @@ export const SearchResults = ({
                             {product.details.barcodes[0] && ` · ${product.details.barcodes[0]}`}
                         </span>
                     </div>
+                    <StockHint product={product} />
                     <span className="tabular w-24 text-right text-[13px] font-semibold">
                         {formatMoney(product.sell.salePrice)}
                     </span>
