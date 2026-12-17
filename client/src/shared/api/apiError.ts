@@ -36,7 +36,11 @@ const MESSAGES: Record<string, string> = {
     "Invalid data": "Datos inválidos",
     "Not enough stock": "No hay stock suficiente para este movimiento",
     "Quantity cannot be 0": "La cantidad no puede ser 0",
-    "Route not found": "Ruta no encontrada"
+    "Route not found": "Ruta no encontrada",
+    "No open shift": "No hay una caja abierta",
+    "Shift already open": "Ya tenés una caja abierta",
+    "Shift already closed": "La caja ya estaba cerrada",
+    "Shift session not found": "Turno no encontrado"
 };
 
 export const errorMessage = (error: unknown): string => {

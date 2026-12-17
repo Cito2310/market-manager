@@ -8,7 +8,7 @@ const focusScan = () => document.getElementById("pos-scan")?.focus();
 
 export const usePosHotkeys = () => {
     const hasLines = useAppSelector((state) => state.cart.lines.length > 0);
-    const enabled = !useAppSelector((state) => state.checkout.open);
+    const enabled = !useAppSelector((state) => state.checkout.open || state.closeShift.shiftId !== null);
     const dispatch = useAppDispatch();
 
     useHotkey("f4", () => hasLines && dispatch(checkoutShown()), { enabled });

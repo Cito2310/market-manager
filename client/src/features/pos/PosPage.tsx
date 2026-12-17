@@ -1,42 +1,26 @@
 // No verificado por humano
-import { ShoppingCart } from "lucide-react";
-import { ScanBar } from "./scan/ScanBar";
-import { CartTable } from "./cart/CartTable";
-import { CartSummary } from "./cart/CartSummary";
-import { CheckoutModal } from "./checkout/CheckoutModal";
-import { WeightModal } from "./weight/WeightModal";
-import { usePosHotkeys } from "./usePosHotkeys";
-import { ViewHeader } from "@/shared/ui/ViewHeader";
-import { Kbd } from "@/shared/ui/Kbd";
+import { PosWorkspace } from "./PosWorkspace";
+import { UnverifiedShiftBanner } from "./UnverifiedShiftBanner";
+import { usePosShift } from "@/features/shifts/pos/usePosShift";
+import { OpenShiftGate } from "@/features/shifts/open/OpenShiftGate";
+import { Spinner } from "@/shared/ui/Spinner";
 
 export const PosPage = () => {
-    usePosHotkeys();
+    const status = usePosShift();
 
-    return (
-        <div className="flex h-full min-w-0 flex-1">
-            <div className="flex min-w-0 flex-1 flex-col">
-                <ViewHeader
-                    icon={ShoppingCart}
-                    title="Punto de venta"
-                    actions={
-                        <div className="hidden items-center gap-1 text-[11px] text-faint xl:flex">
-                            <Kbd>F2</Kbd> cantidad <Kbd>F3</Kbd> precio <Kbd>Supr</Kbd> quitar <Kbd>Ctrl</Kbd>
-                            <Kbd>Z</Kbd> deshacer
-                        </div>
-                    }
-                />
-                <div className="p-4 pb-3">
-                    <ScanBar />
-                </div>
-                <div className="mx-4 mb-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-primary-alt">
-                    <CartTable />
-                </div>
+    if (status === "loading")
+        return (
+            <div className="flex flex-1 items-center justify-center">
+                <Spinner size={20} />
             </div>
-            <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-secondary">
-                <CartSummary />
-            </aside>
-            <CheckoutModal />
-            <WeightModal />
-        </div>
-    );
+        );
+    if (status === "closed") return <OpenShiftGate />;
+    if (status === "unverified")
+        return (
+            <div className="flex min-w-0 flex-1 flex-col">
+                <UnverifiedShiftBanner />
+                <PosWorkspace />
+            </div>
+        );
+    return <PosWorkspace />;
 };

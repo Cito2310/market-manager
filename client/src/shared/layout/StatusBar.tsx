@@ -1,4 +1,6 @@
-import { Cloud, CloudOff, RefreshCw, TriangleAlert, Wifi, WifiOff } from "lucide-react";
+// No verificado por humano
+import { Cloud, CloudOff, Lock, LockOpen, RefreshCw, TriangleAlert, Wifi, WifiOff } from "lucide-react";
+import { useNavigate } from "react-router";
 import { useStatusBar } from "./useStatusBar";
 import { cn } from "../lib/cn";
 import { formatTime, titleCase } from "../lib/format";
@@ -29,6 +31,7 @@ const Item = ({
 
 export const StatusBar = () => {
     const status = useStatusBar();
+    const navigate = useNavigate();
 
     return (
         <footer className="flex h-6 shrink-0 items-center justify-end gap-1 border-t border-line bg-secondary px-2 text-[11px] text-faint">
@@ -54,6 +57,10 @@ export const StatusBar = () => {
             <Item className={status.online ? "" : "text-danger"}>
                 {status.online ? <Wifi size={12} /> : <WifiOff size={12} />}
                 {status.online ? "En línea" : "Sin conexión"}
+            </Item>
+            <Item onClick={() => navigate("/shifts")} title="Cajas y turnos" className={status.shift ? "text-ok" : ""}>
+                {status.shift ? <LockOpen size={12} /> : <Lock size={12} />}
+                {status.shift ? `Caja abierta desde ${formatTime(status.shift.createdAt)}` : "Caja cerrada"}
             </Item>
             {status.user && (
                 <Item>

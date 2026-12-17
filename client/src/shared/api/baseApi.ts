@@ -50,7 +50,7 @@ const requestWithRetry = retry(
 export const baseApi = createApi({
     reducerPath: "api",
     baseQuery: requestWithRetry as BaseQueryFn<Request, unknown, ApiError>,
-    tagTypes: ["Products", "StockMovements"],
+    tagTypes: ["Products", "StockMovements", "Tickets", "ShiftSessions"],
     refetchOnFocus: true,
     refetchOnReconnect: true,
     keepUnusedDataFor: 300,

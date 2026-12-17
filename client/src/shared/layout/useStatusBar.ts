@@ -1,7 +1,9 @@
+// No verificado por humano
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { selectUser } from "@/features/auth/authSlice";
 import { useAppSelector } from "@/shared/store/hooks";
 import { syncTickets } from "@/features/pos/tickets/syncTickets";
+import { useShiftSessions } from "@/features/shifts/hooks/useShiftSessions";
 
 const CLOCK_INTERVAL = 15_000;
 
@@ -17,6 +19,7 @@ const subscribeOnline = (callback: () => void) => {
 export const useStatusBar = () => {
     const { queue, syncing } = useAppSelector((state) => state.ticketQueue);
     const user = useAppSelector(selectUser);
+    const { myOpenShift } = useShiftSessions();
     const [now, setNow] = useState(() => new Date());
     const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine);
 
@@ -32,6 +35,7 @@ export const useStatusBar = () => {
         failed: queue.filter((item) => item.status === "failed").length,
         syncing,
         user,
-        syncNow: syncTickets
+        syncNow: syncTickets,
+        shift: myOpenShift
     };
 };

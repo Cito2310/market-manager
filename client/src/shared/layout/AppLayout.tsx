@@ -5,6 +5,8 @@ import { StatusBar } from "./StatusBar";
 import { Receipt } from "@/features/pos/tickets/Receipt";
 import { useTicketSync } from "@/features/pos/tickets/useTicketSync";
 import { MovementModal } from "@/features/inventory/movement/MovementModal";
+import { CloseShiftModal } from "@/features/shifts/close/CloseShiftModal";
+import { ShiftReport } from "@/features/shifts/print/ShiftReport";
 
 export const AppLayout = () => {
     useTicketSync();
@@ -20,6 +22,8 @@ export const AppLayout = () => {
             <StatusBar />
             <Receipt />
             <MovementModal />
+            <CloseShiftModal />
+            <ShiftReport />
         </div>
     );
 };

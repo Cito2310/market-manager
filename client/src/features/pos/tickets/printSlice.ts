@@ -2,10 +2,11 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import type { Dispatch } from "@reduxjs/toolkit";
 import type { TicketCreate } from "@shared/sales/ticket.schema";
+import type { ShiftReportData } from "@/features/shifts/print/shiftReportData";
 
-type PrintState = { ticket: TicketCreate | null; change: number };
+type PrintState = { ticket: TicketCreate | null; change: number; shiftReport: ShiftReportData | null };
 
-const initialState: PrintState = { ticket: null, change: 0 };
+const initialState: PrintState = { ticket: null, change: 0, shiftReport: null };
 
 export const printSlice = createSlice({
     name: "print",
@@ -17,9 +18,16 @@ export const printSlice = createSlice({
 
 const { printPrepared } = printSlice.actions;
 
+const printSoon = () => setTimeout(() => window.print(), 50);
+
 export const printTicket =
     (ticket: TicketCreate, change = 0) =>
     (dispatch: Dispatch) => {
-        dispatch(printPrepared({ ticket, change }));
-        setTimeout(() => window.print(), 50);
+        dispatch(printPrepared({ ticket, change, shiftReport: null }));
+        printSoon();
     };
+
+export const printShiftReport = (shiftReport: ShiftReportData) => (dispatch: Dispatch) => {
+    dispatch(printPrepared({ ticket: null, change: 0, shiftReport }));
+    printSoon();
+};
