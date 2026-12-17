@@ -43,12 +43,13 @@ export const ticketSchema = z
         items: z.array(itemSchema).min(1),
         payments: z.array(paymentSchema).min(1),
         total: z.number().nonnegative(),
-        occurredAt: z.coerce.date()
+        occurredAt: z.coerce.date(),
+        shiftSessionId: objectIdSchema
     })
     .extend(auditableSchema.pick({ createdAt: true, createdBy: true }).shape);
 
 // INPUT-SCHEMA
-export const ticketCreateSchema = ticketSchema.omit({ createdAt: true, createdBy: true });
+export const ticketCreateSchema = ticketSchema.omit({ createdAt: true, createdBy: true, shiftSessionId: true });
 
 // TYPES
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;

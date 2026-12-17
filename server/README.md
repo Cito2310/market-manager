@@ -100,4 +100,19 @@ Ventas. Un ticket nunca se modifica.
 - `payments`: `[{ method, amount }]`, al menos uno. `method` puede ser `cash`, `debit`, `credit`, `qr` o `transfer`.
 - El `_id` lo genera el cliente, así que el POST se puede reintentar sin duplicar: si el ticket ya existe, se devuelve el mismo.
 - Todos los `productId` deben existir (400).
+- El usuario tiene que tener un turno abierto (409 `No open shift`). El servidor asigna `shiftSessionId` con ese turno; el cliente no lo envía.
 - El servidor no recalcula `total` ni verifica que coincida con los pagos.
+
+## Shift sessions — `/api/shift-sessions`
+
+Turnos de caja. Cada usuario puede tener un solo turno abierto a la vez, y todo ticket pertenece al turno abierto de quien lo crea.
+
+| Método | Ruta         | Permiso                    | Body                              | Respuesta                                  |
+| ------ | ------------ | -------------------------- | --------------------------------- | ------------------------------------------ |
+| GET    | `/`          | autenticado                | —                                 | 200 shift[] (más reciente primero)         |
+| POST   | `/`          | autenticado                | `{ openingCash, openingNotes? }`  | 201 shift                                  |
+| POST   | `/:id/close` | admin o quien lo abrió     | `{ closingCash, closingNotes? }`  | 200 shift cerrado                          |
+
+- `summary`: `ticketCount`, `salesTotal`, `payments[]` (`method`, `account?`, `amount`).
+- Al cerrar se guarda `summary`, `closingCash`, `closedAt` y `closedBy`. Un turno cerrado no se recalcula.
+- Abrir con un turno ya abierto devuelve 409. Cerrar un turno ya cerrado devuelve 409.

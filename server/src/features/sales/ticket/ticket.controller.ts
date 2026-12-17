@@ -1,4 +1,3 @@
-// No verificado por humano
 import { Request, Response } from "express";
 import { Types } from "mongoose";
 import { Item, TicketCreate } from "../../../../../shared/sales/ticket.schema.js";
@@ -6,6 +5,7 @@ import { TicketModel } from "./ticket.model.js";
 import { assertItemsRefs } from "./assertItemsRefs.js";
 import { ProductModel } from "../../catalog/product/product.model.js";
 import { StockMovementModel } from "../../inventory/stockMovement/stockMovement.model.js";
+import { assertOpenShift } from "../shiftSession/findOpenShift.js";
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
 
@@ -65,9 +65,10 @@ export const createTicket = async (req: Request, res: Response) => {
         return;
     }
 
+    const shiftSession = await assertOpenShift(_id);
     await assertItemsRefs(bodyTicket.items);
 
-    const newTicket = await TicketModel.create({ ...bodyTicket, createdBy: _id });
+    const newTicket = await TicketModel.create({ ...bodyTicket, shiftSessionId: shiftSession._id, createdBy: _id });
     await discountStock(bodyTicket.items, bodyTicket._id, _id);
 
     res.status(201).json(newTicket);

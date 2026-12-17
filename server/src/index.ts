@@ -9,6 +9,7 @@ import { authRoutes } from "./features/auth/auth.routes.js";
 import { productRoutes } from "./features/catalog/product/product.routes.js";
 import { ticketRoutes } from "./features/sales/ticket/ticket.routes.js";
 import { stockMovementRoutes } from "./features/inventory/stockMovement/stockMovement.routes.js";
+import { shiftSessionRoutes } from "./features/sales/shiftSession/shiftSession.routes.js";
 import { errorHandler, notFound } from "./middlewares/errors.js";
 
 const app = express();
@@ -26,6 +27,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/stock-movements", stockMovementRoutes);
+app.use("/api/shift-sessions", shiftSessionRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
