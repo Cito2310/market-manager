@@ -7,6 +7,8 @@ import { useTicketSync } from "@/features/pos/tickets/useTicketSync";
 import { MovementModal } from "@/features/inventory/movement/MovementModal";
 import { CloseShiftModal } from "@/features/shifts/close/CloseShiftModal";
 import { ShiftReport } from "@/features/shifts/print/ShiftReport";
+import { AccountEntryModal } from "@/features/accounts/entry/AccountEntryModal";
+import { AccountStatement } from "@/features/accounts/print/AccountStatement";
 
 export const AppLayout = () => {
     useTicketSync();
@@ -24,6 +26,8 @@ export const AppLayout = () => {
             <MovementModal />
             <CloseShiftModal />
             <ShiftReport />
+            <AccountEntryModal />
+            <AccountStatement />
         </div>
     );
 };

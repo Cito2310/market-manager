@@ -3,12 +3,15 @@ import { createPortal } from "react-dom";
 import { useAppSelector } from "@/shared/store/hooks";
 import { paymentMeta } from "./paymentMethods";
 import { useProducts } from "@/features/catalog/products/useProducts";
+import { useCustomerName } from "@/features/accounts/hooks/useCustomerName";
 import { formatDateTime, formatMoney, formatNumber } from "@/shared/lib/format";
 
 export const Receipt = () => {
     const { ticket, change } = useAppSelector((state) => state.print);
     const { byId } = useProducts();
+    const customerName = useCustomerName();
     if (!ticket) return null;
+    const onAccount = ticket.payments.filter((payment) => payment.customerId);
 
     return createPortal(
         <div
@@ -41,7 +44,10 @@ export const Receipt = () => {
             </div>
             {ticket.payments.map((payment, index) => (
                 <div key={index} style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span>{paymentMeta(payment).label}</span>
+                    <span>
+                        {paymentMeta(payment).label}
+                        {payment.customerId && ` ${customerName(payment.customerId)}`}
+                    </span>
                     <span>{formatMoney(payment.amount)}</span>
                 </div>
             ))}
@@ -52,6 +58,13 @@ export const Receipt = () => {
                 </div>
             )}
             <hr />
+            {onAccount.length > 0 && (
+                <>
+                    <div style={{ marginTop: 24, textAlign: "center" }}>______________________</div>
+                    <div style={{ textAlign: "center" }}>Firma {customerName(onAccount[0].customerId)}</div>
+                    <hr />
+                </>
+            )}
             <div style={{ textAlign: "center", marginTop: 8 }}>¡Gracias por su compra!</div>
         </div>,
         document.body

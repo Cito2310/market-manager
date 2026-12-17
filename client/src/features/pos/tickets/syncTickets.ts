@@ -35,7 +35,9 @@ export const syncTickets = async () => {
     store.dispatch(syncingSet(false));
 
     if (synced > 0) {
-        store.dispatch(baseApi.util.invalidateTags(["Products", "StockMovements", "Tickets", "ShiftSessions"]));
+        store.dispatch(
+            baseApi.util.invalidateTags(["Products", "StockMovements", "Tickets", "ShiftSessions", "CustomerAccounts"])
+        );
     }
 };
 

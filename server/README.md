@@ -1,3 +1,4 @@
+<!-- No verificado por humano -->
 # Server API
 
 API REST con Express + MongoDB (Mongoose). Los schemas de validación (zod) y los tipos están en `shared/`.
@@ -78,13 +79,14 @@ Estructura del producto:
 
 - `details`: `name`, `brandId`, `categoryId`, `barcodes[]`, `size`, `sizeUnit`
 - `sell`: `cost`, `salePrice`, `weighable`
-- `inventory`: `batches[]` (`quantity`, `expirationDate?`, `receivedAt`) y `alerts` (`enabled`, `warning >= low >= critical`)
+- `inventory`: `stock`, `expirationDate` (`Date | null`) y `alerts` (`enabled`, `warning >= low >= critical`)
 
 Reglas:
 
 - `brandId` y `categoryId` deben existir (400).
 - PUT exige el `__v` actual. Si no coincide, devuelve 409 (otro usuario lo modificó).
-- PUT no modifica `inventory.batches`.
+- El producto se crea con `inventory.stock: 0`; el stock solo cambia con movimientos de stock (compras, ventas, mermas, ajustes, devoluciones).
+- PUT no modifica `inventory.stock`. Sí permite editar `inventory.expirationDate`.
 - DELETE no borra: marca `active: false`.
 
 ## Tickets — `/api/tickets`

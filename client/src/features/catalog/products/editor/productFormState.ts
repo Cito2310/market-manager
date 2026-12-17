@@ -1,6 +1,7 @@
 // No verificado por humano
 import type { Alerts, ProductApi, ProductCreate, ProductUpdate, SizeUnit } from "@shared/catalog/product.schema";
 import { parseDecimal } from "@/shared/lib/format";
+import { fromDateInput, toDateInput } from "@/features/inventory/domain/expirations";
 
 export type ProductForm = {
     name: string;
@@ -12,6 +13,7 @@ export type ProductForm = {
     salePrice: string;
     weighable: boolean;
     active: boolean;
+    expirationDate: string;
     alerts: AlertsForm;
 };
 
@@ -39,6 +41,7 @@ export const emptyForm = (barcode?: string | null): ProductForm => ({
     salePrice: "",
     weighable: false,
     active: true,
+    expirationDate: "",
     alerts: DEFAULT_ALERTS
 });
 
@@ -52,6 +55,7 @@ export const formFromProduct = (product: ProductApi, copy = false): ProductForm 
     salePrice: String(product.sell.salePrice),
     weighable: product.sell.weighable,
     active: copy ? true : product.active,
+    expirationDate: copy ? "" : toDateInput(product.inventory.expirationDate),
     alerts: alertsToForm(product.inventory.alerts)
 });
 
@@ -90,14 +94,14 @@ const toSell = (form: ProductForm, cost: number) => ({
 export const toCreateInput = (form: ProductForm): ProductCreate => ({
     details: toDetails(form),
     sell: toSell(form, 0),
-    inventory: { batches: [], alerts: toAlerts(form) },
+    inventory: { expirationDate: fromDateInput(form.expirationDate), alerts: toAlerts(form) },
     active: form.active
 });
 
 export const toUpdateInput = (form: ProductForm, product: ProductApi, version: number): ProductUpdate => ({
     details: toDetails(form),
     sell: toSell(form, product.sell.cost),
-    inventory: { alerts: toAlerts(form) },
+    inventory: { expirationDate: fromDateInput(form.expirationDate), alerts: toAlerts(form) },
     active: form.active,
     __v: version
 });

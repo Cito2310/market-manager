@@ -1,14 +1,9 @@
+// No verificado por humano
 import { Schema, model } from "mongoose";
-import { Batch, Product, SIZE_UNITS } from "../../../../../shared/catalog/product.schema.js";
+import { Product, SIZE_UNITS } from "../../../../../shared/catalog/product.schema.js";
 import { ToMongo } from "../../../types/toMongo.js";
 
 type ProductMongo = ToMongo<Product>;
-
-const batchSchema = new Schema<Batch>({
-    quantity: { type: Number, required: true },
-    expirationDate: { type: Date },
-    receivedAt: { type: Date, required: true }
-});
 
 const productSchema = new Schema<ProductMongo>(
     {
@@ -26,7 +21,8 @@ const productSchema = new Schema<ProductMongo>(
             weighable: { type: Boolean, required: true }
         },
         inventory: {
-            batches: { type: [batchSchema] },
+            stock: { type: Number, required: true, default: 0 },
+            expirationDate: { type: Date, default: null },
             alerts: {
                 enabled: { type: Boolean, required: true },
                 warning: { type: Number, required: true },

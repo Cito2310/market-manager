@@ -6,11 +6,9 @@ export type StockLevel = "out" | "critical" | "low" | "warning" | "ok";
 
 export const roundQuantity = (value: number): number => Math.round(value * 1000) / 1000;
 
-export const stockOf = (product: ProductApi): number =>
-    roundQuantity(product.inventory.batches.reduce((total, batch) => total + batch.quantity, 0));
+export const stockOf = (product: ProductApi): number => roundQuantity(product.inventory.stock);
 
-export const availableOf = (product: ProductApi): number =>
-    roundQuantity(product.inventory.batches.reduce((total, batch) => total + Math.max(batch.quantity, 0), 0));
+export const availableOf = (product: ProductApi): number => Math.max(stockOf(product), 0);
 
 export const levelOf = (stock: number, product: ProductApi): StockLevel => {
     if (stock <= 0) return "out";

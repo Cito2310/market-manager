@@ -5,6 +5,7 @@ import type { ProductApi } from "@shared/catalog/product.schema";
 import type { CreatableType } from "../domain/movementTypes";
 import type { MovementRequest } from "./movementSlice";
 import { roundQuantity } from "../domain/stockLevels";
+import { fromDateInput } from "../domain/expirations";
 import { formatNumber, parseDecimal } from "@/shared/lib/format";
 
 export type AdjustMode = "add" | "remove" | "set";
@@ -43,7 +44,7 @@ export const deltaOf = (draft: MovementDraft, stock: number): number => {
 const toInput = (draft: MovementDraft, delta: number): unknown => {
     const base = { productId: draft.productId, type: draft.type, quantity: delta };
     if (draft.type !== "purchase") return base;
-    return { ...base, expirationDate: draft.expirationDate ? new Date(`${draft.expirationDate}T00:00:00`) : undefined };
+    return { ...base, expirationDate: fromDateInput(draft.expirationDate) ?? undefined };
 };
 
 const quantityError = (draft: MovementDraft, product: ProductApi, delta: number, available: number) => {

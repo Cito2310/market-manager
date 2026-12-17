@@ -1,6 +1,7 @@
 // No verificado por humano
 import type { Ticket, TicketCreate } from "@shared/sales/ticket.schema";
 import { baseApi } from "@/shared/api/baseApi";
+import { wholeTicket } from "./wholeTicket";
 
 export type TicketRange = { from?: string; to?: string };
 
@@ -11,7 +12,7 @@ export const ticketsApi = baseApi.injectEndpoints({
             providesTags: ["Tickets"]
         }),
         createTicket: build.mutation<Ticket, TicketCreate>({
-            query: (body) => ({ url: "/tickets", method: "POST", body })
+            query: (body) => ({ url: "/tickets", method: "POST", body: wholeTicket(body) })
         })
     })
 });

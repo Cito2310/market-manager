@@ -40,7 +40,12 @@ const MESSAGES: Record<string, string> = {
     "No open shift": "No hay una caja abierta",
     "Shift already open": "Ya tenés una caja abierta",
     "Shift already closed": "La caja ya estaba cerrada",
-    "Shift session not found": "Turno no encontrado"
+    "Shift session not found": "Turno no encontrado",
+    "Customer not found": "Cliente no encontrado o desactivado",
+    "Customer is inactive": "El cliente está desactivado",
+    "Customer has movements": "El cliente tiene movimientos en su cuenta",
+    "Amount cannot be 0": "El monto no puede ser 0",
+    "Customer is required only for customer account": "Elegí un cliente para la cuenta corriente"
 };
 
 export const errorMessage = (error: unknown): string => {

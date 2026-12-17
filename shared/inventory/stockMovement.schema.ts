@@ -1,7 +1,8 @@
+// No verificado por humano
 import { z } from "zod";
 import { auditableSchema } from "../auditable.schema.js";
 import { objectIdSchema } from "../common.schema.js";
-import { batchSchema } from "../catalog/product.schema.js";
+import { expirationDateSchema } from "../catalog/product.schema.js";
 
 // CONSTANT
 export const STOCK_MOVEMENT_TYPES = ["purchase", "sale", "shrinkage", "adjustment", "return"] as const;
@@ -29,7 +30,7 @@ export const stockMovementCreateSchema = z.discriminatedUnion("type", [
     baseCreateSchema.extend({
         type: stockMovementTypeSchema.extract(["purchase"]),
         quantity: z.number().positive(),
-        expirationDate: batchSchema.shape.expirationDate
+        expirationDate: expirationDateSchema.optional()
     }),
     baseCreateSchema.extend({
         type: stockMovementTypeSchema.extract(["shrinkage"]),

@@ -1,7 +1,7 @@
 // No verificado por humano
 import { useEffect, useRef } from "react";
 import type { PaymentMethod } from "@shared/sales/ticket.schema";
-import { PAYMENT_METHODS } from "@shared/sales/ticket.schema";
+import { CHECKOUT_METHODS } from "./checkoutMethods";
 
 export const useMethodHotkeys = (enabled: boolean, onChoose: (method: PaymentMethod) => void) => {
     const handlerRef = useRef(onChoose);
@@ -12,7 +12,7 @@ export const useMethodHotkeys = (enabled: boolean, onChoose: (method: PaymentMet
         const listener = (event: KeyboardEvent) => {
             if (!event.altKey) return;
             const digit = event.code.match(/^(?:Digit|Numpad)(\d)$/)?.[1];
-            const method = digit ? PAYMENT_METHODS[Number(digit) - 1] : undefined;
+            const method = digit ? CHECKOUT_METHODS[Number(digit) - 1] : undefined;
             if (!method) return;
             event.preventDefault();
             handlerRef.current(method);

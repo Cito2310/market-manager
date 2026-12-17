@@ -2,6 +2,7 @@
 import { CloudOff, Printer } from "lucide-react";
 import type { TicketCreate } from "@shared/sales/ticket.schema";
 import { paymentMeta } from "@/features/pos/tickets/paymentMethods";
+import { useCustomerName } from "@/features/accounts/hooks/useCustomerName";
 import { IconButton } from "@/shared/ui/IconButton";
 import { Spinner } from "@/shared/ui/Spinner";
 import { formatMoney, formatTime } from "@/shared/lib/format";
@@ -13,6 +14,7 @@ type ShiftTicketListProps = {
 };
 
 export const ShiftTicketList = ({ tickets, loading, onReprint }: ShiftTicketListProps) => {
+    const customerName = useCustomerName();
     if (loading)
         return (
             <div className="flex justify-center py-4">
@@ -39,7 +41,10 @@ export const ShiftTicketList = ({ tickets, loading, onReprint }: ShiftTicketList
                             const meta = paymentMeta(payment);
                             const Icon = meta.icon;
                             return (
-                                <span key={index} title={`${meta.label} ${formatMoney(payment.amount)}`}>
+                                <span
+                                    key={index}
+                                    title={`${meta.label} ${customerName(payment.customerId)} ${formatMoney(payment.amount)}`}
+                                >
                                     <Icon size={13} style={{ color: meta.color }} />
                                 </span>
                             );

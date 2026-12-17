@@ -6,7 +6,7 @@ import { MovementTypePicker } from "./MovementTypePicker";
 import { AdjustModePicker } from "./AdjustModePicker";
 import { StockPreview } from "./StockPreview";
 import { MOVEMENT_TYPE_META } from "../domain/movementTypes";
-import { daysUntil, describeDays } from "../domain/expirations";
+import { daysUntil, describeDays, fromDateInput } from "../domain/expirations";
 import { Modal } from "@/shared/ui/Modal";
 import { Field } from "@/shared/ui/Field";
 import { FieldGroup } from "@/shared/ui/FieldGroup";
@@ -75,7 +75,7 @@ export const MovementModal = () => {
                     {draft.type === "purchase" && (
                         <Field
                             label="Vencimiento (opcional)"
-                            hint={draft.expirationDate && describeDays(daysUntil(draft.expirationDate))}
+                            hint={draft.expirationDate && describeDays(daysUntil(fromDateInput(draft.expirationDate) as Date))}
                         >
                             <Input
                                 type="date"

@@ -1,3 +1,4 @@
+// No verificado por humano
 import { Request, Response } from "express";
 import { ProductCreate, ProductUpdate } from "../../../../../shared/catalog/product.schema.js";
 import { ProductModel } from "./product.model.js";
@@ -32,10 +33,11 @@ export const updateProduct = async (req: Request<{ id: string }>, res: Response)
 
     await assertDetailsRefs(bodyProduct.details);
 
-    product.overwrite({
-        ...bodyProduct,
-        inventory: { ...bodyProduct.inventory, batches: product.inventory.batches },
-        createdBy: product.createdBy,
+    const { inventory, ...rest } = bodyProduct;
+    product.set({
+        ...rest,
+        "inventory.alerts": inventory.alerts,
+        "inventory.expirationDate": inventory.expirationDate,
         updatedBy: _id
     });
     await product.save();

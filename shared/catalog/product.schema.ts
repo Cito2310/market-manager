@@ -1,3 +1,4 @@
+// No verificado por humano
 import { z } from "zod";
 import { auditableSchema } from "../auditable.schema.js";
 import { nameSchema, objectIdSchema } from "../common.schema.js";
@@ -13,14 +14,9 @@ const barcodeSchema = z
     .trim()
     .regex(/^\d{4,14}$/, { error: "Invalid barcode" });
 
-const priceSchema = z.number().nonnegative();
+const priceSchema = z.number().int().nonnegative();
 
-export const batchSchema = z.object({
-    _id: objectIdSchema,
-    quantity: z.number(),
-    expirationDate: z.coerce.date().optional(),
-    receivedAt: z.coerce.date()
-});
+export const expirationDateSchema = z.coerce.date().nullable();
 
 export const alertsSchema = z
     .object({
@@ -51,7 +47,8 @@ export const sellSchema = z.object({
 });
 
 export const inventorySchema = z.object({
-    batches: z.array(batchSchema),
+    stock: z.number(),
+    expirationDate: expirationDateSchema,
     alerts: alertsSchema
 });
 
@@ -67,16 +64,13 @@ export const productSchema = z
     .extend(auditableSchema.shape);
 
 // INPUT-SCHEMA
-const batchCreateSchema = batchSchema.partial({ _id: true }).extend({
-    receivedAt: batchSchema.shape.receivedAt.default(() => new Date())
-});
-
 const inventoryCreateSchema = inventorySchema
+    .omit({ stock: true })
     .extend({
-        batches: z.array(batchCreateSchema).default([])
+        expirationDate: expirationDateSchema.default(null)
     })
     .default({
-        batches: [],
+        expirationDate: null,
         alerts: { enabled: false, warning: 0, low: 0, critical: 0 }
     });
 
@@ -88,13 +82,12 @@ export const productCreateSchema = z.object({
 });
 
 export const productUpdateSchema = productSchema.pick({ details: true, sell: true, active: true }).extend({
-    inventory: inventorySchema.pick({ alerts: true }),
+    inventory: inventorySchema.pick({ alerts: true, expirationDate: true }),
     __v: z.number().int().nonnegative()
 });
 
 // TYPES
 export type SizeUnit = z.infer<typeof sizeUnitSchema>;
-export type Batch = z.infer<typeof batchSchema>;
 export type Alerts = z.infer<typeof alertsSchema>;
 export type Details = z.infer<typeof detailsSchema>;
 export type Sell = z.infer<typeof sellSchema>;

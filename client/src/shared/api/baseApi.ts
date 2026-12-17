@@ -7,17 +7,26 @@ import { logout } from "@/features/auth/authSlice";
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? "/api";
 
-export type Request = { url: string; method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown };
+type Params = Record<string, string | number | boolean | undefined>;
+
+export type Request = { url: string; method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; params?: Params };
 
 type TokenState = { auth: { token: string | null } };
 
 const currentToken = (getState: () => unknown) => (getState() as TokenState).auth.token;
 
-const request: BaseQueryFn<Request, unknown, ApiError> = async ({ url, method = "GET", body }, api) => {
+const withParams = (url: string, params?: Params) => {
+    const entries = Object.entries(params ?? {}).flatMap(([key, value]) =>
+        value === undefined || value === "" ? [] : [[key, String(value)]]
+    );
+    return entries.length > 0 ? `${url}?${new URLSearchParams(entries)}` : url;
+};
+
+const request: BaseQueryFn<Request, unknown, ApiError> = async ({ url, method = "GET", body, params }, api) => {
     const token = currentToken(api.getState);
     let response: Response;
     try {
-        response = await fetch(BASE_URL + url, {
+        response = await fetch(BASE_URL + withParams(url, params), {
             method,
             headers: { "Content-Type": "application/json", ...(token ? { token } : {}) },
             body: body === undefined ? undefined : JSON.stringify(body)
@@ -50,7 +59,7 @@ const requestWithRetry = retry(
 export const baseApi = createApi({
     reducerPath: "api",
     baseQuery: requestWithRetry as BaseQueryFn<Request, unknown, ApiError>,
-    tagTypes: ["Products", "StockMovements", "Tickets", "ShiftSessions"],
+    tagTypes: ["Products", "StockMovements", "Tickets", "ShiftSessions", "Customers", "CustomerAccounts"],
     refetchOnFocus: true,
     refetchOnReconnect: true,
     keepUnusedDataFor: 300,

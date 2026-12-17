@@ -1,5 +1,5 @@
 // No verificado por humano
-import { Boxes, Library, LogOut, ShoppingCart, Users, Vault } from "lucide-react";
+import { BookUser, Boxes, Library, LogOut, ShoppingCart, Users, Vault } from "lucide-react";
 import { NavLink } from "react-router";
 import { LucideIcon } from "lucide-react";
 import { logout, selectIsAdmin } from "@/features/auth/authSlice";
@@ -65,6 +65,7 @@ export const Ribbon = () => {
                 alert={alerts.total}
             />
             <RibbonLink to="/shifts" icon={Vault} label="Cajas y turnos" />
+            <RibbonLink to="/accounts" icon={BookUser} label="Cuentas corrientes" />
             {isAdmin && <RibbonLink to="/users" icon={Users} label="Usuarios" />}
             <div className="flex-1" />
             <RibbonButton icon={LogOut} label="Cerrar sesión" onClick={() => dispatch(logout())} />

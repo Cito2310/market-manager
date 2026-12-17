@@ -1,7 +1,7 @@
 // No verificado por humano
 import type { ProductApi } from "@shared/catalog/product.schema";
 import { useProductStock } from "./useProductStock";
-import { BatchList } from "./BatchList";
+import { ExpirationInfo } from "./ExpirationInfo";
 import { RecentMovements } from "./RecentMovements";
 import { StockLevelBadge } from "../components/StockLevelBadge";
 import { CREATABLE_TYPES, MOVEMENT_TYPE_META } from "../domain/movementTypes";
@@ -39,8 +39,8 @@ export const ProductStockPanel = ({ product }: { product: ProductApi }) => {
                 })}
             </div>
             <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-muted">Lotes</span>
-                <BatchList batches={stock.batches} unit={stock.unit} />
+                <span className="text-xs font-medium text-muted">Vencimiento</span>
+                <ExpirationInfo expiration={stock.expiration} />
             </div>
             <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-muted">Últimos movimientos</span>

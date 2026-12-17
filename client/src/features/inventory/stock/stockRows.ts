@@ -1,7 +1,7 @@
 // No verificado por humano
 import type { ProductApi } from "@shared/catalog/product.schema";
 import { LEVEL_ORDER, StockLevel, levelOf, stockOf } from "../domain/stockLevels";
-import { sortedBatches } from "../domain/expirations";
+import { expirationOf } from "../domain/expirations";
 
 export type StockRow = {
     product: ProductApi;
@@ -17,12 +17,11 @@ export type StockSort = { key: StockSortKey; direction: 1 | -1 };
 
 export const toStockRow = (product: ProductApi): StockRow => {
     const stock = stockOf(product);
-    const next = sortedBatches(product.inventory.batches).find((batch) => batch.expirationDate && batch.quantity > 0);
     return {
         product,
         stock,
         level: levelOf(stock, product),
-        nextExpiration: next?.expirationDate ? new Date(next.expirationDate) : null,
+        nextExpiration: expirationOf(product),
         value: Math.max(stock, 0) * product.sell.salePrice
     };
 };

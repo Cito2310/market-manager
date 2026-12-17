@@ -1,12 +1,11 @@
 // No verificado por humano
-import type { Batch, ProductApi } from "@shared/catalog/product.schema";
+import type { ProductApi } from "@shared/catalog/product.schema";
 import type { BadgeTone } from "@/shared/ui/Badge";
 
 export type ExpirationStatus = "expired" | "soon" | "upcoming" | "later";
 
-export type ExpiringBatch = {
+export type ExpiringProduct = {
     product: ProductApi;
-    batch: Batch;
     expiresAt: Date;
     days: number;
     status: ExpirationStatus;
@@ -41,23 +40,28 @@ export const describeDays = (days: number): string => {
     return `Vence en ${days} días`;
 };
 
-export const expiringBatchesOf = (products: ProductApi[], now = new Date()): ExpiringBatch[] =>
+export const expirationOf = (product: ProductApi): Date | null => {
+    const { stock, expirationDate } = product.inventory;
+    return expirationDate && stock > 0 ? new Date(expirationDate) : null;
+};
+
+export const expiringProductsOf = (products: ProductApi[], now = new Date()): ExpiringProduct[] =>
     products
         .filter((product) => product.active)
-        .flatMap((product) =>
-            product.inventory.batches
-                .filter((batch) => batch.expirationDate && batch.quantity > 0)
-                .map((batch) => {
-                    const expiresAt = new Date(batch.expirationDate as Date);
-                    const days = daysUntil(expiresAt, now);
-                    return { product, batch, expiresAt, days, status: statusOf(days) };
-                })
-        )
+        .flatMap((product) => {
+            const expiresAt = expirationOf(product);
+            if (!expiresAt) return [];
+            const days = daysUntil(expiresAt, now);
+            return [{ product, expiresAt, days, status: statusOf(days) }];
+        })
         .sort((a, b) => a.expiresAt.getTime() - b.expiresAt.getTime());
 
-export const sortedBatches = (batches: Batch[]): Batch[] =>
-    [...batches].sort(
-        (a, b) =>
-            (a.expirationDate ? new Date(a.expirationDate).getTime() : Infinity) -
-            (b.expirationDate ? new Date(b.expirationDate).getTime() : Infinity)
-    );
+const pad = (value: number) => String(value).padStart(2, "0");
+
+export const toDateInput = (value: Date | string | null): string => {
+    if (!value) return "";
+    const date = new Date(value);
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+
+export const fromDateInput = (value: string): Date | null => (value ? new Date(`${value}T00:00:00`) : null);

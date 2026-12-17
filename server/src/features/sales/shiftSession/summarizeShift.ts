@@ -1,8 +1,9 @@
+// No verificado por humano
 import { Types } from "mongoose";
 import { PaymentTotal, ShiftSummary } from "../../../../../shared/sales/shiftSession.schema.js";
 import { TicketModel } from "../ticket/ticket.model.js";
 
-const roundMoney = (value: number) => Math.round(value * 100) / 100;
+const roundMoney = (value: number) => Math.round(value) || 0;
 
 export const summarizeShift = async (shiftSessionId: Types.ObjectId): Promise<ShiftSummary> => {
     const tickets = await TicketModel.find({ shiftSessionId }).lean();

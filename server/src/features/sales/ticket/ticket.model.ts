@@ -1,3 +1,4 @@
+// No verificado por humano
 import { Schema, Types, model } from "mongoose";
 import { PAYMENT_ACCOUNTS, PAYMENT_METHODS, Ticket } from "../../../../../shared/sales/ticket.schema.js";
 
@@ -19,6 +20,7 @@ const paymentSchema = new Schema(
     {
         method: { type: String, enum: PAYMENT_METHODS, required: true },
         account: { type: String, enum: PAYMENT_ACCOUNTS },
+        customerId: { type: Schema.Types.ObjectId, ref: "Customer" },
         amount: { type: Number, required: true }
     },
     { _id: false }

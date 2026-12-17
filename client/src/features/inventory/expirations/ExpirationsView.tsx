@@ -26,7 +26,7 @@ export const ExpirationsView = () => {
                     tone="danger"
                     label="Vencidos"
                     value={`${view.counts.expired}`}
-                    hint="Lotes con stock ya vencido"
+                    hint="Productos con stock ya vencido"
                     onClick={() => view.setRange("expired")}
                     active={view.range === "expired"}
                 />
@@ -70,7 +70,7 @@ export const ExpirationsView = () => {
             ) : view.visible.length === 0 ? (
                 <EmptyState
                     icon={CalendarCheck}
-                    title={view.total === 0 ? "No hay lotes con vencimiento" : "Nada por vencer en este período"}
+                    title={view.total === 0 ? "No hay productos con vencimiento" : "Nada por vencer en este período"}
                     description={
                         view.total === 0
                             ? "Cargá la fecha de vencimiento al ingresar una compra para controlarla acá."
@@ -87,7 +87,7 @@ export const ExpirationsView = () => {
                             openMovement({
                                 productId: item.product._id,
                                 type: "shrinkage",
-                                quantity: item.batch.quantity
+                                quantity: item.product.inventory.stock
                             })
                         }
                     />

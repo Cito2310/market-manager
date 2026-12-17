@@ -1,3 +1,4 @@
+// No verificado por humano
 import { ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -18,7 +19,8 @@ export const Modal = ({ open, onClose, title, children, footer, width = "max-w-m
     useEffect(() => {
         if (!open) return;
         const listener = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
+            const inPopover = event.target instanceof Element && event.target.closest("[data-popover]");
+            if (event.key === "Escape" && !inPopover) {
                 event.stopPropagation();
                 onClose();
             }

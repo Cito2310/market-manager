@@ -10,6 +10,8 @@ import { productRoutes } from "./features/catalog/product/product.routes.js";
 import { ticketRoutes } from "./features/sales/ticket/ticket.routes.js";
 import { stockMovementRoutes } from "./features/inventory/stockMovement/stockMovement.routes.js";
 import { shiftSessionRoutes } from "./features/sales/shiftSession/shiftSession.routes.js";
+import { customerRoutes } from "./features/accounts/customer/customer.routes.js";
+import { customerAccountRoutes } from "./features/accounts/customerAccount/customerAccount.routes.js";
 import { errorHandler, notFound } from "./middlewares/errors.js";
 
 const app = express();
@@ -28,6 +30,8 @@ app.use("/api/products", productRoutes);
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/stock-movements", stockMovementRoutes);
 app.use("/api/shift-sessions", shiftSessionRoutes);
+app.use("/api/customers", customerRoutes);
+app.use("/api/customer-accounts", customerAccountRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

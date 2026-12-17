@@ -3,6 +3,7 @@ import { Printer, X } from "lucide-react";
 import { useCheckout } from "./useCheckout";
 import { PaymentMethodGrid } from "./PaymentMethodGrid";
 import { AccountPicker } from "./AccountPicker";
+import { CustomerAccountField } from "./CustomerAccountField";
 import { paymentMeta } from "../tickets/paymentMethods";
 import { Modal } from "@/shared/ui/Modal";
 import { Button } from "@/shared/ui/Button";
@@ -16,7 +17,12 @@ export const CheckoutModal = () => {
     const checkout = useCheckout();
 
     return (
-        <Modal open={checkout.open} onClose={checkout.close} title={`Cobrar · Venta ${checkout.number}`} width="max-w-xl">
+        <Modal
+            open={checkout.open}
+            onClose={checkout.close}
+            title={`Cobrar · Venta ${checkout.number}`}
+            width="max-w-xl"
+        >
             <form onSubmit={checkout.submit} className="flex flex-col gap-5 p-5">
                 <div className="grid grid-cols-3 gap-3">
                     <div className="rounded-lg bg-secondary p-3">
@@ -52,6 +58,15 @@ export const CheckoutModal = () => {
                             hotkey={checkout.methodHotkey}
                         />
                     )}
+                    {checkout.method === "customerAccount" && (
+                        <CustomerAccountField
+                            customerId={checkout.customerId}
+                            onChange={checkout.chooseCustomer}
+                            charge={checkout.customerCharge}
+                            hotkey={checkout.methodHotkey}
+                            invalid={checkout.customerMissing}
+                        />
+                    )}
                 </div>
 
                 <div className="flex flex-col gap-2">
@@ -67,9 +82,7 @@ export const CheckoutModal = () => {
                                 inputMode="decimal"
                                 className="tabular h-full w-full bg-transparent text-2xl font-semibold outline-none"
                             />
-                            <span className="text-xs whitespace-nowrap text-faint">
-                                {paymentMeta(checkout).label}
-                            </span>
+                            <span className="text-xs whitespace-nowrap text-faint">{paymentMeta(checkout).label}</span>
                         </div>
                         <Button type="submit" variant="primary" className="h-14 px-6 text-sm">
                             {checkout.willConfirm ? "Confirmar" : "Agregar pago"}
@@ -86,7 +99,7 @@ export const CheckoutModal = () => {
                             return (
                                 <div key={index} className="flex items-center gap-3 px-3 py-2 text-[13px]">
                                     <Icon size={15} style={{ color: meta.color }} />
-                                    <span className="flex-1">{meta.label}</span>
+                                    <span className="flex-1 truncate">{checkout.paymentLabel(payment)}</span>
                                     <span className="tabular font-medium">{formatMoney(payment.amount)}</span>
                                     <IconButton tone="danger" onClick={() => checkout.removePayment(index)}>
                                         <X size={14} />

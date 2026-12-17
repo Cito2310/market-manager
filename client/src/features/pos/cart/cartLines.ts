@@ -60,8 +60,8 @@ export const addProduct = (cart: CartDraft, product: ProductApi, quantity: numbe
         cart.lines.push({
             productId: product._id,
             name: product.details.name,
-            unitPrice: product.sell.salePrice,
-            listPrice: product.sell.salePrice,
+            unitPrice: roundMoney(product.sell.salePrice),
+            listPrice: roundMoney(product.sell.salePrice),
             quantity: roundQuantity(quantity),
             weighable: product.sell.weighable
         });

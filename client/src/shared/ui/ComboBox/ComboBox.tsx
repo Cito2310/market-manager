@@ -1,9 +1,11 @@
+// No verificado por humano
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Plus, Search } from "lucide-react";
 import { ComboOption, CreateResolver, useComboBox } from "./useComboBox";
 import { cn } from "@/shared/lib/cn";
 
 type ComboBoxProps = {
+    id?: string;
     options: ComboOption[];
     value: string;
     onChange: (value: string) => void;
@@ -17,6 +19,7 @@ type ComboBoxProps = {
 const INDENT = 14;
 
 export const ComboBox = ({
+    id,
     options,
     value,
     onChange,
@@ -31,6 +34,7 @@ export const ComboBox = ({
     return (
         <>
             <button
+                id={id}
                 ref={combo.triggerRef}
                 type="button"
                 onClick={combo.toggle}
@@ -56,6 +60,7 @@ export const ComboBox = ({
                 createPortal(
                     <div
                         ref={combo.panelRef}
+                        data-popover
                         style={{ top: combo.position.top, left: combo.position.left, width: combo.position.width }}
                         className="animate-pop fixed z-50 flex flex-col overflow-hidden rounded-lg border border-line bg-secondary shadow-float"
                     >

@@ -17,7 +17,7 @@ export const MOVEMENT_TYPE_META: Record<StockMovementType, TypeMeta> = {
     purchase: {
         label: "Compra",
         action: "Ingresar compra",
-        description: "Mercadería recibida de un proveedor. Crea un lote nuevo.",
+        description: "Mercadería recibida de un proveedor. Si cargás vencimiento, reemplaza la fecha del producto.",
         tone: "ok",
         icon: ArrowDownToLine
     },
@@ -31,7 +31,7 @@ export const MOVEMENT_TYPE_META: Record<StockMovementType, TypeMeta> = {
     shrinkage: {
         label: "Merma",
         action: "Registrar merma",
-        description: "Producto vencido, roto o perdido. Descuenta del lote más próximo a vencer.",
+        description: "Producto vencido, roto o perdido. Resta del stock.",
         tone: "danger",
         icon: Ban
     },

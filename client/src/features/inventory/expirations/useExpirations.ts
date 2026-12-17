@@ -1,6 +1,6 @@
 // No verificado por humano
 import { useMemo, useState } from "react";
-import { ExpirationStatus, expiringBatchesOf } from "../domain/expirations";
+import { ExpirationStatus, expiringProductsOf } from "../domain/expirations";
 import { useProducts } from "@/features/catalog/products/useProducts";
 import { fuzzyFilter } from "@/shared/lib/search";
 
@@ -17,7 +17,7 @@ export const WINDOW_OPTIONS: { value: WindowFilter; label: string }[] = [
     { value: "expired", label: "Solo vencidos" },
     { value: "week", label: "Hasta 7 días" },
     { value: "month", label: "Hasta 30 días" },
-    { value: "all", label: "Todos los lotes" }
+    { value: "all", label: "Todos" }
 ];
 
 export const useExpirations = () => {
@@ -25,7 +25,7 @@ export const useExpirations = () => {
     const [range, setRange] = useState<WindowFilter>("month");
     const [search, setSearch] = useState("");
 
-    const all = useMemo(() => expiringBatchesOf(products), [products]);
+    const all = useMemo(() => expiringProductsOf(products), [products]);
 
     const counts = useMemo(
         () => ({
@@ -41,10 +41,10 @@ export const useExpirations = () => {
         if (!search.trim()) return inWindow;
         const ids = new Set(
             fuzzyFilter(inWindow, search, (item) => item.product.details.name, inWindow.length).map(
-                (item) => item.batch._id
+                (item) => item.product._id
             )
         );
-        return inWindow.filter((item) => ids.has(item.batch._id));
+        return inWindow.filter((item) => ids.has(item.product._id));
     }, [all, range, search]);
 
     return {

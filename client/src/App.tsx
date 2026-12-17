@@ -16,6 +16,9 @@ import { StockView } from "./features/inventory/stock/StockView";
 import { MovementsView } from "./features/inventory/movements/MovementsView";
 import { ExpirationsView } from "./features/inventory/expirations/ExpirationsView";
 import { ShiftsPage } from "./features/shifts/history/ShiftsPage";
+import { AccountsPage } from "./features/accounts/AccountsPage";
+import { RecentActivity } from "./features/accounts/activity/RecentActivity";
+import { CustomerDetail } from "./features/accounts/detail/CustomerDetail";
 import { Toaster } from "./shared/feedback/toast/Toaster";
 import { ConfirmDialog } from "./shared/feedback/confirm/ConfirmDialog";
 
@@ -47,6 +50,10 @@ export const App = () => {
                         <Route path="expirations" element={<ExpirationsView />} />
                     </Route>
                     <Route path="/shifts" element={<ShiftsPage />} />
+                    <Route path="/accounts" element={<AccountsPage />}>
+                        <Route index element={<RecentActivity />} />
+                        <Route path=":customerId" element={<CustomerDetail />} />
+                    </Route>
                     <Route
                         path="/users"
                         element={
